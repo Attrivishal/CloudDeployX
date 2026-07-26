@@ -200,3 +200,7 @@ http://localhost:3000
 ## Project Goal
 
 CloudDeployX helps learners move from basic YAML syntax to practical CI/CD workflow authoring. By the end of the exercises, you should be comfortable reading, writing, debugging, and validating GitHub Actions workflows used in real deployment pipelines.
+
+
+
+........
