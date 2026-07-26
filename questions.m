@@ -203,3 +203,7 @@ server:
   details:
     status: running
       type: production
+
+
+
+............
