@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#24221f" />
+  <meta name="theme-color" content="#171d16" />
 
   <title>CloudDeployX — Repository Readiness & Role-Fit Scanner by Vishal Attri</title>
 
@@ -22,23 +22,23 @@
     :root {
       color-scheme: dark;
 
-      --bg: #24221f;
-      --bg-soft: #2b2723;
+      --bg: #171d16;
+      --bg-soft: #20291e;
 
-      --surface: #302b26;
-      --surface-2: #39322c;
-      --surface-3: #453b33;
+      --surface: #273225;
+      --surface-2: #303c2c;
+      --surface-3: #394734;
 
-      --border: #494038;
-      --border-light: #5a4b3e;
+      --border: #43503d;
+      --border-light: #56664d;
 
       --text: #f2ede5;
-      --text-secondary: #c1b5a5;
+      --text-secondary: #c4cdbb;
       --muted: #958a7c;
 
-      --accent: #b76e50;
-      --accent-bright: #c27a5c;
-      --accent-soft: rgba(183, 110, 80, .14);
+      --accent: #91a58b;
+      --accent-bright: #a5b99a;
+      --accent-soft: rgba(145, 165, 139, .14);
 
       --green: #9aa386;
       --green-soft: rgba(154, 163, 134, .14);
@@ -76,9 +76,9 @@
 
       background:
         radial-gradient(ellipse at 50% 0%,
-          rgba(183, 110, 80, .075),
+          rgba(145, 165, 139, .075),
           transparent 55%),
-        #24221f;
+        #171d16;
 
       color: var(--text);
 
@@ -109,7 +109,7 @@
     }
 
     ::selection {
-      background: rgba(183, 110, 80, .3);
+      background: rgba(145, 165, 139, .3);
       color: #fff;
     }
 
@@ -122,9 +122,9 @@
       top: 0;
       z-index: 100;
 
-      background: rgba(36, 34, 31, .94);
+      background: rgba(23, 29, 22, .94);
 
-      border-bottom: 1px solid #403831;
+      border-bottom: 1px solid #354331;
 
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -186,18 +186,18 @@
     }
 
     .brand-x {
-      color: #c58a6c;
+      color: #a9bd98;
     }
 
     .version-pill {
       padding: 3px 8px;
 
-      border: 1px solid #51463b;
+      border: 1px solid #46543f;
       border-radius: 6px;
 
-      background: #302b26;
+      background: #273225;
 
-      color: #bca995;
+      color: #b4c0a6;
 
       font-family: "DM Mono", monospace;
       font-size: .67rem;
@@ -215,7 +215,7 @@
     }
 
     .nav-link {
-      color: #b5a999;
+      color: #aab59e;
 
       text-decoration: none;
 
@@ -236,12 +236,12 @@
 
       padding: 9px 14px;
 
-      border: 1px solid rgba(183, 110, 80, .38);
+      border: 1px solid rgba(145, 165, 139, .38);
       border-radius: 8px;
 
-      background: rgba(183, 110, 80, .12);
+      background: rgba(145, 165, 139, .12);
 
-      color: #d9a58b;
+      color: #c7d8b8;
 
       font-size: .79rem;
       font-weight: 600;
@@ -252,8 +252,8 @@
     }
 
     .nav-cta:hover {
-      background: rgba(183, 110, 80, .2);
-      border-color: #b76e50;
+      background: rgba(145, 165, 139, .2);
+      border-color: #91a58b;
     }
 
     /* =====================================
@@ -261,11 +261,205 @@
     ===================================== */
 
     .container {
-      width: min(100% - 48px, 1100px);
-
+      width: min(100% - 48px, 1500px);
       margin: 0 auto;
+      padding: 38px 0 75px;
+    }
 
-      padding: 58px 0 75px;
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      align-items: start;
+      gap: 20px;
+    }
+
+    .dashboard-main {
+      min-width: 0;
+    }
+
+    .fun-sidebar {
+      position: sticky;
+      top: 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .fun-card {
+      overflow: hidden;
+      padding: 17px;
+      border: 1px solid #43503d;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #273225, #20291e);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .13);
+    }
+
+    .fun-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 13px;
+      color: #edf1e6;
+      font-size: .94rem;
+      font-weight: 750;
+      letter-spacing: -.025em;
+    }
+
+    .mascot-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-height: 132px;
+      padding: 13px;
+      border: 1px solid #526447;
+      border-radius: 11px;
+      background: radial-gradient(circle at 25% 35%, rgba(145, 165, 139, .18), transparent 55%), #1d271c;
+    }
+
+    .shiba-mascot {
+      display: grid;
+      place-items: center;
+      width: 100px;
+      height: 100px;
+      border: 1px solid #637653;
+      border-radius: 25px;
+      background: #303e2c;
+      font-size: 4.1rem;
+      line-height: 1;
+      filter: drop-shadow(0 7px 9px rgba(0, 0, 0, .2));
+    }
+
+    .mascot-copy strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #dce8d0;
+      font-size: .85rem;
+    }
+
+    .mascot-copy p {
+      margin: 0;
+      color: #aebba2;
+      font-size: .72rem;
+      line-height: 1.65;
+    }
+
+    .mascot-note {
+      display: inline-block;
+      margin-top: 9px;
+      padding: 4px 7px;
+      border: 1px solid #60734f;
+      border-radius: 6px;
+      color: #c9d8b9;
+      background: #2b3927;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      transform: rotate(-2deg);
+    }
+
+    .comic-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .comic-panel {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid #46543f;
+      border-radius: 10px;
+      background: #1d271c;
+    }
+
+    .comic-label {
+      display: inline-block;
+      margin-bottom: 7px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #3b4933;
+      color: #dce8d0;
+      font-size: .65rem;
+      font-weight: 750;
+    }
+
+    .comic-emoji {
+      display: grid;
+      place-items: center;
+      min-height: 57px;
+      margin-bottom: 7px;
+      border-radius: 8px;
+      background: #293528;
+      font-size: 2.45rem;
+    }
+
+    .comic-panel p {
+      margin: 0;
+      color: #b9c5ad;
+      font-size: .68rem;
+      line-height: 1.55;
+    }
+
+    .comic-panel.before {
+      border-color: #665044;
+    }
+
+    .comic-panel.before .comic-label {
+      background: #594036;
+      color: #f0c2a8;
+    }
+
+    .comic-panel.after .comic-label {
+      background: #3b5536;
+      color: #d7e8c9;
+    }
+
+    .quote-list,
+    .fact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .quote-list li,
+    .fact-list li {
+      padding: 10px 11px;
+      border: 1px solid #3e4c39;
+      border-radius: 9px;
+      background: #1d271c;
+      color: #c5cfba;
+      font-size: .72rem;
+      line-height: 1.6;
+    }
+
+    .quote-list li::before {
+      content: '“';
+      margin-right: 5px;
+      color: #a9bd98;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .fact-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .fact-icon {
+      flex: 0 0 auto;
+      font-size: 1rem;
+    }
+
+    .sidebar-footnote {
+      margin: 10px 1px 0;
+      color: #899681;
+      font-size: .62rem;
+      line-height: 1.5;
     }
 
     /* =====================================
@@ -288,12 +482,12 @@
       margin-bottom: 20px;
       padding: 7px 13px;
 
-      border: 1px solid rgba(183, 110, 80, .3);
+      border: 1px solid rgba(145, 165, 139, .3);
       border-radius: 999px;
 
-      background: rgba(183, 110, 80, .1);
+      background: rgba(145, 165, 139, .1);
 
-      color: #d5a187;
+      color: #b9c9a8;
 
       font-size: .70rem;
       font-weight: 700;
@@ -324,7 +518,7 @@
     }
 
     .hero h1 span {
-      color: #c58a6c;
+      color: #a9bd98;
     }
 
     .hero p {
@@ -375,10 +569,10 @@
       margin-bottom: 22px;
       padding: 24px;
 
-      border: 1px solid #50443a;
+      border: 1px solid #46543f;
       border-radius: 15px;
 
-      background: #302b26;
+      background: #273225;
 
       box-shadow: var(--shadow);
     }
@@ -392,7 +586,7 @@
 
       height: 1px;
 
-      background: #b76e50;
+      background: #91a58b;
 
       opacity: .65;
 
@@ -436,7 +630,7 @@
       top: 50%;
       left: 16px;
 
-      color: #c58a6c;
+      color: #a9bd98;
 
       font-size: 1rem;
 
@@ -453,10 +647,10 @@
 
       outline: none;
 
-      border: 1px solid #50443a;
+      border: 1px solid #46543f;
       border-radius: 9px;
 
-      background: #24221f;
+      background: #171d16;
 
       color: var(--text);
 
@@ -470,13 +664,13 @@
     }
 
     input[type="text"]:hover {
-      border-color: #79604c;
+      border-color: #718363;
     }
 
     input[type="text"]:focus {
       border-color: var(--accent);
 
-      box-shadow: 0 0 0 3px rgba(183, 110, 80, .13);
+      box-shadow: 0 0 0 3px rgba(145, 165, 139, .13);
     }
 
     /* =====================================
@@ -496,10 +690,10 @@
 
       padding: 12px 22px;
 
-      border: 1px solid #c18465;
+      border: 1px solid #a8bb96;
       border-radius: 9px;
 
-      background: #b76e50;
+      background: #91a58b;
 
       color: #fff8f0;
 
@@ -519,9 +713,9 @@
     .btn-primary:hover:not(:disabled) {
       transform: translateY(-2px);
 
-      background: #c17b5c;
+      background: #a5b99a;
 
-      box-shadow: 0 5px 15px rgba(183, 110, 80, .17);
+      box-shadow: 0 5px 15px rgba(145, 165, 139, .17);
     }
 
     .btn-primary:active:not(:disabled) {
@@ -542,12 +736,12 @@
 
       padding: 8px 12px;
 
-      border: 1px solid #55483d;
+      border: 1px solid #4b5944;
       border-radius: 8px;
 
-      background: #39322c;
+      background: #303c2c;
 
-      color: #d3c6b5;
+      color: #c7d0bf;
 
       font-size: .76rem;
       font-weight: 600;
@@ -560,7 +754,7 @@
     .btn-secondary:hover {
       border-color: #a8755d;
 
-      background: #453b33;
+      background: #394734;
 
       color: #fff;
     }
@@ -589,12 +783,12 @@
     .chip {
       padding: 5px 10px;
 
-      border: 1px solid #50443a;
+      border: 1px solid #46543f;
       border-radius: 6px;
 
       background: #292520;
 
-      color: #c8b9a6;
+      color: #b9c5ad;
 
       font-family: "DM Mono", monospace;
       font-size: .69rem;
@@ -605,8 +799,8 @@
     }
 
     .chip:hover {
-      background: #41332b;
-      border-color: #b76e50;
+      background: #34432e;
+      border-color: #91a58b;
       color: #e4b49a;
     }
 
@@ -625,11 +819,11 @@
     }
 
     .status-loading {
-      border: 1px solid rgba(183, 110, 80, .35);
+      border: 1px solid rgba(145, 165, 139, .35);
 
-      background: rgba(183, 110, 80, .10);
+      background: rgba(145, 165, 139, .10);
 
-      color: #d9a58b;
+      color: #c7d8b8;
     }
 
     .status-error {
@@ -665,10 +859,10 @@
 
       padding: 19px;
 
-      border: 1px solid #494038;
+      border: 1px solid #43503d;
       border-radius: var(--radius);
 
-      background: #302b26;
+      background: #273225;
 
       transition:
         transform .2s ease,
@@ -679,7 +873,7 @@
     .feature-card:hover {
       transform: translateY(-2px);
 
-      border-color: #82634f;
+      border-color: #718363;
 
       box-shadow: 0 8px 20px rgba(0, 0, 0, .12);
     }
@@ -693,25 +887,25 @@
 
       margin-bottom: 15px;
 
-      border: 1px solid #70503f;
+      border: 1px solid #5c704f;
       border-radius: 9px;
 
-      background: #44352d;
+      background: #34412f;
 
-      color: #d5a187;
+      color: #b9c9a8;
 
       font-size: 1rem;
     }
 
     .feature-card:nth-child(2) .feature-icon {
-      border-color: #626d52;
+      border-color: #657b57;
       background: #373c32;
       color: #b0b99b;
     }
 
     .feature-card:nth-child(3) .feature-icon {
-      border-color: #705644;
-      background: #44372e;
+      border-color: #647653;
+      background: #394332;
       color: #d4ae83;
     }
 
@@ -766,7 +960,7 @@
 
       margin-bottom: 4px;
 
-      color: #c58a6c;
+      color: #a9bd98;
 
       font-family: "DM Mono", monospace;
       font-size: .66rem;
@@ -807,10 +1001,10 @@
 
       padding: 22px;
 
-      border: 1px solid #494038;
+      border: 1px solid #43503d;
       border-radius: var(--radius);
 
-      background: #302b26;
+      background: #273225;
 
       box-shadow: none;
     }
@@ -846,7 +1040,7 @@
 
       border-radius: 5px;
 
-      background: #b76e50;
+      background: #91a58b;
 
       content: "";
     }
@@ -868,7 +1062,7 @@
 
       background: #393129;
 
-      border-color: #675142;
+      border-color: #53664a;
     }
 
     .gauge-wrap {
@@ -892,7 +1086,7 @@
     .gauge-track {
       fill: none;
 
-      stroke: #51463b;
+      stroke: #46543f;
 
       stroke-width: 9;
     }
@@ -1029,7 +1223,7 @@
     .meta-pill {
       padding: 6px 10px;
 
-      border: 1px solid #51463b;
+      border: 1px solid #46543f;
       border-radius: 7px;
 
       background: #292520;
@@ -1042,7 +1236,7 @@
     .meta-pill strong {
       margin-right: 4px;
 
-      color: #d5a187;
+      color: #b9c9a8;
 
       font-weight: 700;
     }
@@ -1106,7 +1300,7 @@
 
       border-radius: 999px;
 
-      background: #51463b;
+      background: #46543f;
     }
 
     .bar-fill {
@@ -1143,12 +1337,12 @@
 
       padding: 12px 13px;
 
-      border: 1px solid #494038;
+      border: 1px solid #43503d;
       border-radius: 9px;
 
       background: #292520;
 
-      color: #c9beaf;
+      color: #c3cbb9;
 
       font-size: .78rem;
       line-height: 1.65;
@@ -1161,8 +1355,8 @@
     }
 
     .list-item:hover {
-      border-color: #79604c;
-      background: #39312a;
+      border-color: #718363;
+      background: #34412f;
     }
 
     .tag-pts,
@@ -1205,7 +1399,7 @@
     #bullets .list-item {
       padding: 13px 15px;
 
-      border-left: 3px solid #b76e50;
+      border-left: 3px solid #91a58b;
 
       background: #292520;
     }
@@ -1233,7 +1427,7 @@
     .stat-box {
       padding: 14px 15px;
 
-      border: 1px solid #494038;
+      border: 1px solid #43503d;
       border-radius: 10px;
 
       background: #292520;
@@ -1251,7 +1445,7 @@
     }
 
     .stat-box:first-child .stat-num {
-      color: #d49a7d;
+      color: #a9bd98;
     }
 
     .stat-box:last-child .stat-num {
@@ -1285,7 +1479,7 @@
       border: none;
       background: none;
 
-      color: #d49a7d;
+      color: #a9bd98;
 
       font-family: "DM Mono", monospace;
 
@@ -1331,10 +1525,10 @@
       margin-top: 30px;
       padding: 25px;
 
-      border: 1px solid #655044;
+      border: 1px solid #53664a;
       border-radius: 15px;
 
-      background: #332d28;
+      background: #293528;
     }
 
     .creator-info {
@@ -1404,7 +1598,7 @@
       margin-top: 28px;
       padding-top: 20px;
 
-      border-top: 1px solid #494038;
+      border-top: 1px solid #43503d;
 
       color: var(--muted);
 
@@ -1412,7 +1606,7 @@
     }
 
     .footer-brand {
-      color: #c58a6c;
+      color: #a9bd98;
       font-weight: 700;
     }
 
@@ -1659,6 +1853,63 @@
         transition-duration: .01ms !important;
       }
     }
+
+
+    @media (max-width: 1120px) {
+      .dashboard-layout {
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 14px;
+      }
+
+      .mascot-stage {
+        grid-template-columns: 82px minmax(0, 1fr);
+      }
+
+      .shiba-mascot {
+        width: 78px;
+        height: 78px;
+        font-size: 3.2rem;
+      }
+
+      .comic-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .fun-sidebar {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+      }
+
+      .comic-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .fun-sidebar {
+        grid-template-columns: 1fr;
+      }
+
+      .comic-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .container {
+        width: min(100% - 24px, 1500px);
+      }
+
+      .fun-card {
+        padding: 14px;
+      }
+    }
   </style>
 </head>
 
@@ -1678,7 +1929,7 @@
 
           <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
 
-            <rect width="44" height="44" rx="10" fill="#B76E50" />
+            <rect width="44" height="44" rx="10" fill="#91A58B" />
 
             <path
               d="M11 25.5H9.8C7.7 25.5 6 23.8 6 21.7C6 19.6 7.7 18 9.8 18C10.7 14 13.8 11.5 17.7 11.5C21.2 11.5 24.1 13.5 25.1 16.6"
@@ -1721,462 +1972,524 @@
   </nav>
 
   <main class="container">
+    <div class="dashboard-layout">
+      <div class="dashboard-main">
 
-    <!-- =====================================
+        <!-- =====================================
          HERO
     ====================================== -->
 
-    <section class="hero">
+        <section class="hero">
 
-      <span class="hero-eyebrow">
+          <span class="hero-eyebrow">
 
-        <span class="eyebrow-dot"></span>
+            <span class="eyebrow-dot"></span>
 
-        Open-Source DevOps & Cloud Portfolio Auditor
+            Open-Source DevOps & Cloud Portfolio Auditor
 
-      </span>
+          </span>
 
-      <h1>
-        Is Your GitHub Repo Ready for
-        <span>DevOps & Cloud Roles?</span>
-      </h1>
+          <h1>
+            Is Your GitHub Repo Ready for
+            <span>DevOps & Cloud Roles?</span>
+          </h1>
 
-      <p>
-        Your repository tells a story about your engineering skills.
-        Scan any public GitHub repository to evaluate CI/CD security,
-        Docker hardening, Infrastructure as Code, observability, and
-        engineering hygiene.
-      </p>
+          <p>
+            Your repository tells a story about your engineering skills.
+            Scan any public GitHub repository to evaluate CI/CD security,
+            Docker hardening, Infrastructure as Code, observability, and
+            engineering hygiene.
+          </p>
 
-      <div class="hero-meta">
+          <div class="hero-meta">
 
-        <span class="hero-meta-item">
-          <span class="mini-check">✓</span>
-          Repository-level analysis
-        </span>
+            <span class="hero-meta-item">
+              <span class="mini-check">✓</span>
+              Repository-level analysis
+            </span>
 
-        <span class="hero-meta-item">
-          <span class="mini-check">✓</span>
-          Role-fit assessment
-        </span>
+            <span class="hero-meta-item">
+              <span class="mini-check">✓</span>
+              Role-fit assessment
+            </span>
 
-        <span class="hero-meta-item">
-          <span class="mini-check">✓</span>
-          Actionable recommendations
-        </span>
+            <span class="hero-meta-item">
+              <span class="mini-check">✓</span>
+              Actionable recommendations
+            </span>
 
-      </div>
+          </div>
 
-    </section>
+        </section>
 
-    <!-- =====================================
+        <!-- =====================================
          REPOSITORY SCANNER
     ====================================== -->
 
-    <section class="search-card">
+        <section class="search-card">
 
-      <h2 class="search-heading">
-        Analyze a GitHub Repository
-      </h2>
+          <h2 class="search-heading">
+            Analyze a GitHub Repository
+          </h2>
 
-      <p class="search-description">
-        Enter a public repository URL or owner/repository name
-        to start your assessment.
-      </p>
+          <p class="search-description">
+            Enter a public repository URL or owner/repository name
+            to start your assessment.
+          </p>
 
-      <form id="scanForm" class="search-form">
+          <form id="scanForm" class="search-form">
 
-        <div class="input-wrap">
+            <div class="input-wrap">
 
-          <span class="input-icon">⌘</span>
+              <span class="input-icon">⌘</span>
 
-          <input id="targetInput" type="text" placeholder="https://github.com/owner/repo or owner/repo" required />
+              <input id="targetInput" type="text" placeholder="https://github.com/owner/repo or owner/repo" required />
 
-        </div>
+            </div>
 
-        <button id="scanBtn" class="btn-primary" type="submit">
+            <button id="scanBtn" class="btn-primary" type="submit">
 
-          <span>⌕</span>
+              <span>⌕</span>
 
-          Scan Repository
+              Scan Repository
 
-          <span>→</span>
+              <span>→</span>
 
-        </button>
+            </button>
 
-      </form>
+          </form>
 
-      <div class="examples">
+          <div class="examples">
 
-        <span class="example-label">
-          Try an example:
-        </span>
+            <span class="example-label">
+              Try an example:
+            </span>
 
-        <button type="button" class="chip" data-repo="Attrivishal/CloudDeployX">
-          Attrivishal/CloudDeployX
-        </button>
+            <button type="button" class="chip" data-repo="Attrivishal/CloudDeployX">
+              Attrivishal/CloudDeployX
+            </button>
 
-        <button type="button" class="chip" data-repo="Attrivishal/server-health-check">
-          Attrivishal/server-health-check
-        </button>
+            <button type="button" class="chip" data-repo="Attrivishal/server-health-check">
+              Attrivishal/server-health-check
+            </button>
 
-      </div>
+          </div>
 
-      <div id="loadingBox" class="status-banner status-loading hidden">
-        ◌ &nbsp; Cloning repository and running static-analysis checks...
-      </div>
+          <div id="loadingBox" class="status-banner status-loading hidden">
+            ◌ &nbsp; Cloning repository and running static-analysis checks...
+          </div>
 
-      <div id="errorBox" class="status-banner status-error hidden"></div>
+          <div id="errorBox" class="status-banner status-error hidden"></div>
 
-    </section>
+        </section>
 
-    <!-- =====================================
+        <!-- =====================================
          FEATURE HIGHLIGHTS
     ====================================== -->
 
-    <section class="features-grid">
+        <section class="features-grid">
 
-      <div class="feature-card">
+          <div class="feature-card">
 
-        <div class="feature-icon">⌕</div>
+            <div class="feature-icon">⌕</div>
 
-        <h3>5-Pillar Static Analysis</h3>
+            <h3>5-Pillar Static Analysis</h3>
 
-        <p>
-          Inspects real files—workflows, Dockerfiles, Terraform/K8s,
-          health and metrics endpoints, tests, and leaked secrets.
-        </p>
+            <p>
+              Inspects real files—workflows, Dockerfiles, Terraform/K8s,
+              health and metrics endpoints, tests, and leaked secrets.
+            </p>
 
-      </div>
+          </div>
 
-      <div class="feature-card">
+          <div class="feature-card">
 
-        <div class="feature-icon">◈</div>
+            <div class="feature-icon">◈</div>
 
-        <h3>Honest Role-Fit Scoring</h3>
+            <h3>Honest Role-Fit Scoring</h3>
 
-        <p>
-          Scores alignment for DevOps, Cloud/IaC, SRE, and DevSecOps
-          roles without inflating non-cloud repositories.
-        </p>
+            <p>
+              Scores alignment for DevOps, Cloud/IaC, SRE, and DevSecOps
+              roles without inflating non-cloud repositories.
+            </p>
 
-      </div>
+          </div>
 
-      <div class="feature-card">
+          <div class="feature-card">
 
-        <div class="feature-icon">↗</div>
+            <div class="feature-icon">↗</div>
 
-        <h3>CI Action & Resume Ready</h3>
+            <h3>CI Action & Resume Ready</h3>
 
-        <p>
-          Use as a reusable GitHub Action in PRs or copy generated
-          resume bullets directly into your CV.
-        </p>
+            <p>
+              Use as a reusable GitHub Action in PRs or copy generated
+              resume bullets directly into your CV.
+            </p>
 
-      </div>
+          </div>
 
-    </section>
+        </section>
 
-    <!-- =====================================
+        <!-- =====================================
          SCAN RESULTS
     ====================================== -->
 
-    <section id="results" class="hidden">
+        <section id="results" class="hidden">
 
-      <div class="results-heading">
+          <div class="results-heading">
 
-        <div>
+            <div>
 
-          <span class="section-kicker">
-            Analysis completed
-          </span>
+              <span class="section-kicker">
+                Analysis completed
+              </span>
 
-          <h2 class="results-title">
-            Repository Assessment
-          </h2>
+              <h2 class="results-title">
+                Repository Assessment
+              </h2>
 
-        </div>
+            </div>
 
-        <span class="results-label">
-          SCAN REPORT / 01
-        </span>
-
-      </div>
-
-      <!-- OVERALL SCORE -->
-
-      <div class="card overview-card">
-
-        <div class="gauge-wrap">
-
-          <svg class="gauge-svg" viewBox="0 0 120 120">
-
-            <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
-
-            <circle id="gaugeCircle" class="gauge-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16"
-              stroke-dashoffset="314.16"></circle>
-
-          </svg>
-
-          <div class="gauge-center">
-
-            <span id="overallNum" class="gauge-num">
-              0
-            </span>
-
-            <span class="gauge-sub">
-              OUT OF 100
+            <span class="results-label">
+              SCAN REPORT / 01
             </span>
 
           </div>
 
-        </div>
+          <!-- OVERALL SCORE -->
 
-        <div>
+          <div class="card overview-card">
 
-          <span id="ratingBadge" class="rating-badge badge-cyan">
-            EVALUATING
-          </span>
+            <div class="gauge-wrap">
 
-          <h2 id="bestRole" class="role-heading">
-            -
-          </h2>
+              <svg class="gauge-svg" viewBox="0 0 120 120">
 
-          <p id="roleReason" class="role-reason">
-            -
-          </p>
+                <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
 
-          <div id="metaPills" class="pill-group"></div>
+                <circle id="gaugeCircle" class="gauge-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16"
+                  stroke-dashoffset="314.16"></circle>
 
-        </div>
+              </svg>
 
-      </div>
+              <div class="gauge-center">
 
-      <!-- PILLARS AND ROLE FIT -->
+                <span id="overallNum" class="gauge-num">
+                  0
+                </span>
 
-      <div class="grid-2">
+                <span class="gauge-sub">
+                  OUT OF 100
+                </span>
 
-        <div class="card">
+              </div>
 
-          <div class="card-header">
+            </div>
 
-            <h3 class="card-title">
-              Pillar Breakdown
-            </h3>
+            <div>
 
-          </div>
+              <span id="ratingBadge" class="rating-badge badge-cyan">
+                EVALUATING
+              </span>
 
-          <div id="pillars"></div>
+              <h2 id="bestRole" class="role-heading">
+                -
+              </h2>
 
-        </div>
+              <p id="roleReason" class="role-reason">
+                -
+              </p>
 
-        <div class="card">
+              <div id="metaPills" class="pill-group"></div>
 
-          <div class="card-header">
-
-            <h3 class="card-title">
-              Role-Fit Scores
-            </h3>
-
-          </div>
-
-          <div id="roles"></div>
-
-        </div>
-
-      </div>
-
-      <!-- RECOMMENDATIONS AND STRENGTHS -->
-
-      <div class="grid-2">
-
-        <div class="card">
-
-          <div class="card-header">
-
-            <h3 class="card-title">
-              Top Recommendations
-            </h3>
+            </div>
 
           </div>
 
-          <ul id="recommendations" class="list-clean"></ul>
+          <!-- PILLARS AND ROLE FIT -->
 
-        </div>
+          <div class="grid-2">
 
-        <div class="card">
+            <div class="card">
 
-          <div class="card-header">
+              <div class="card-header">
 
-            <h3 class="card-title">
-              Detected Strengths
-            </h3>
+                <h3 class="card-title">
+                  Pillar Breakdown
+                </h3>
 
-          </div>
+              </div>
 
-          <ul id="strengths" class="list-clean"></ul>
+              <div id="pillars"></div>
 
-        </div>
+            </div>
 
-      </div>
+            <div class="card">
 
-      <!-- RESUME BULLETS -->
+              <div class="card-header">
 
-      <div class="card">
+                <h3 class="card-title">
+                  Role-Fit Scores
+                </h3>
 
-        <div class="card-header">
+              </div>
 
-          <h3 class="card-title">
-            Suggested Resume Bullets
-          </h3>
+              <div id="roles"></div>
 
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-
-            <button id="copyBulletsBtn" type="button" class="btn-secondary">
-              ▣ &nbsp; Copy Bullets
-            </button>
-
-            <button id="copyReportBtn" type="button" class="btn-secondary">
-              ↗ &nbsp; Copy Markdown Report
-            </button>
+            </div>
 
           </div>
 
-        </div>
+          <!-- RECOMMENDATIONS AND STRENGTHS -->
 
-        <ul id="bullets" class="list-clean"></ul>
+          <div class="grid-2">
 
-      </div>
+            <div class="card">
 
-    </section>
+              <div class="card-header">
 
-    <!-- =====================================
+                <h3 class="card-title">
+                  Top Recommendations
+                </h3>
+
+              </div>
+
+              <ul id="recommendations" class="list-clean"></ul>
+
+            </div>
+
+            <div class="card">
+
+              <div class="card-header">
+
+                <h3 class="card-title">
+                  Detected Strengths
+                </h3>
+
+              </div>
+
+              <ul id="strengths" class="list-clean"></ul>
+
+            </div>
+
+          </div>
+
+          <!-- RESUME BULLETS -->
+
+          <div class="card">
+
+            <div class="card-header">
+
+              <h3 class="card-title">
+                Suggested Resume Bullets
+              </h3>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+
+                <button id="copyBulletsBtn" type="button" class="btn-secondary">
+                  ▣ &nbsp; Copy Bullets
+                </button>
+
+                <button id="copyReportBtn" type="button" class="btn-secondary">
+                  ↗ &nbsp; Copy Markdown Report
+                </button>
+
+              </div>
+
+            </div>
+
+            <ul id="bullets" class="list-clean"></ul>
+
+          </div>
+
+        </section>
+
+        <!-- =====================================
          COMMUNITY ACTIVITY
     ====================================== -->
 
-    <section id="activity" class="card">
+        <section id="activity" class="card">
 
-      <div class="card-header">
+          <div class="card-header">
 
-        <div>
+            <div>
 
-          <span class="section-kicker">
-            Community overview
-          </span>
+              <span class="section-kicker">
+                Community overview
+              </span>
 
-          <h3 class="card-title">
-            Community Scan Activity
-          </h3>
+              <h3 class="card-title">
+                Community Scan Activity
+              </h3>
 
-        </div>
+            </div>
 
-        <button id="refreshStatsBtn" type="button" class="btn-secondary">
-          ↻ &nbsp; Refresh
-        </button>
+            <button id="refreshStatsBtn" type="button" class="btn-secondary">
+              ↻ &nbsp; Refresh
+            </button>
 
-      </div>
-
-      <div class="activity-stats">
-
-        <div class="stat-box">
-
-          <div id="statTotalScans" class="stat-num">
-            0
           </div>
 
-          <div class="stat-lbl">
-            Total Scans
+          <div class="activity-stats">
+
+            <div class="stat-box">
+
+              <div id="statTotalScans" class="stat-num">
+                0
+              </div>
+
+              <div class="stat-lbl">
+                Total Scans
+              </div>
+
+            </div>
+
+            <div class="stat-box">
+
+              <div id="statUniqueRepos" class="stat-num">
+                0
+              </div>
+
+              <div class="stat-lbl">
+                Recent Unique Repos
+              </div>
+
+            </div>
+
           </div>
 
-        </div>
+          <ul id="recentScansList" class="list-clean">
 
-        <div class="stat-box">
+            <li class="list-item">
 
-          <div id="statUniqueRepos" class="stat-num">
-            0
-          </div>
+              <span class="scan-meta">
+                No scans recorded yet. Run a scan above to appear here.
+              </span>
 
-          <div class="stat-lbl">
-            Recent Unique Repos
-          </div>
+            </li>
 
-        </div>
+          </ul>
 
-      </div>
+        </section>
 
-      <ul id="recentScansList" class="list-clean">
-
-        <li class="list-item">
-
-          <span class="scan-meta">
-            No scans recorded yet. Run a scan above to appear here.
-          </span>
-
-        </li>
-
-      </ul>
-
-    </section>
-
-    <!-- =====================================
+        <!-- =====================================
          CREATOR SECTION
     ====================================== -->
 
-    <section class="creator-card">
+        <section class="creator-card">
 
-      <div class="creator-info">
+          <div class="creator-info">
 
-        <span class="section-kicker">
-          Independent project
-        </span>
+            <span class="section-kicker">
+              Independent project
+            </span>
 
-        <h3>
-          Built by Vishal Attri (@Attrivishal)
-        </h3>
+            <h3>
+              Built by Vishal Attri (@Attrivishal)
+            </h3>
 
-        <p>
-          I build practical CI/CD automation, containerized microservices,
-          Infrastructure as Code, and observability tooling. Open to
-          DevOps, Cloud, SRE, and Platform Engineering roles.
-        </p>
+            <p>
+              I build practical CI/CD automation, containerized microservices,
+              Infrastructure as Code, and observability tooling. Open to
+              DevOps, Cloud, SRE, and Platform Engineering roles.
+            </p>
 
-      </div>
+          </div>
 
-      <div class="creator-links">
+          <div class="creator-links">
 
-        <a class="btn-primary" href="https://github.com/Attrivishal" target="_blank" rel="noopener noreferrer">
-          GitHub Profile ↗
-        </a>
+            <a class="btn-primary" href="https://github.com/Attrivishal" target="_blank" rel="noopener noreferrer">
+              GitHub Profile ↗
+            </a>
 
-        <a class="btn-secondary" href="https://github.com/Attrivishal/CloudDeployX" target="_blank"
-          rel="noopener noreferrer">
-          Star CloudDeployX ☆
-        </a>
+            <a class="btn-secondary" href="https://github.com/Attrivishal/CloudDeployX" target="_blank"
+              rel="noopener noreferrer">
+              Star CloudDeployX ☆
+            </a>
 
-      </div>
+          </div>
 
-    </section>
+        </section>
 
-    <!-- =====================================
+        <!-- =====================================
          FOOTER
     ====================================== -->
 
-    <footer class="footer">
+        <footer class="footer">
 
-      <span class="footer-brand">
-        CloudDeploy<span class="brand-x">X</span>
-      </span>
+          <span class="footer-brand">
+            CloudDeploy<span class="brand-x">X</span>
+          </span>
 
-      <span>
-        Open-source DevOps & Cloud Portfolio Auditor
-      </span>
+          <span>
+            Open-source DevOps & Cloud Portfolio Auditor
+          </span>
 
-      <span>
-        Built by @Attrivishal
-      </span>
+          <span>
+            Built by @Attrivishal
+          </span>
 
-    </footer>
+        </footer>
 
+      </div>
+
+      <!-- =====================================
+           DEVOPS HUMOUR SIDEBAR (PRESENTATION ONLY)
+      ====================================== -->
+      <aside class="fun-sidebar" aria-label="DevOps humour and cloud facts">
+
+        <section class="fun-card">
+          <h2 class="fun-heading"><span>🐕</span> A Little DevOps Humor 😄</h2>
+          <div class="mascot-stage">
+            <div class="shiba-mascot" role="img" aria-label="Shiba Inu mascot">🐕</div>
+            <div class="mascot-copy">
+              <strong>Meet Deploy-kun.</strong>
+              <p>Chief Barketing Officer. Sleeps through incidents. Wakes up when the pipeline turns red.</p>
+              <span class="mascot-note">scan → fix → ship ✓</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="fun-card">
+          <h2 class="fun-heading"><span>💻</span> Before vs. After DevOps</h2>
+          <div class="comic-grid">
+            <article class="comic-panel before">
+              <span class="comic-label">Before DevOps</span>
+              <div class="comic-emoji" aria-hidden="true">😵‍💫</div>
+              <p>Manual deploys. “Works on my machine.” No alerts. Friday night releases.</p>
+            </article>
+            <article class="comic-panel after">
+              <span class="comic-label">After DevOps</span>
+              <div class="comic-emoji" aria-hidden="true">😎</div>
+              <p>Automated CI/CD. Repeatable builds. Monitoring. Maybe an actual weekend.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="fun-card">
+          <h2 class="fun-heading"><span>💬</span> Developer Quotes</h2>
+          <ul class="quote-list">
+            <li>It worked yesterday. I have no further comments.</li>
+            <li>There is no place like 127.0.0.1.</li>
+            <li>Infrastructure as Code: because clicking the same 47 buttons is not a strategy.</li>
+          </ul>
+        </section>
+
+        <section class="fun-card">
+          <h2 class="fun-heading"><span>☁️</span> Cloud & DevOps Facts</h2>
+          <ul class="fact-list">
+            <li><span class="fact-icon">🐳</span><span>Containers package an application with its dependencies to make
+                it more portable across environments.</span></li>
+            <li><span class="fact-icon">🔁</span><span>CI pipelines help catch integration issues earlier by building
+                and testing changes continuously.</span></li>
+            <li><span class="fact-icon">📈</span><span>Observability combines signals such as metrics, logs, and traces
+                to help explain system behavior.</span></li>
+          </ul>
+          <p class="sidebar-footnote">Small reminder: automate the boring stuff; keep the coffee for the interesting
+            stuff.</p>
+        </section>
+
+      </aside>
+    </div>
   </main>
 
   <!-- =====================================
