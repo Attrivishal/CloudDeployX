@@ -95,6 +95,7 @@ Scan any local repository or public GitHub repository (even if it is not cloned 
 npm run scan -- .
 
 # Scan any public GitHub repository directly
+# These are my repository Link you can replace them with your repository
 npm run scan -- https://github.com/Attrivishal/CloudDeployX
 npm run scan -- Attrivishal/CloudDeployX
 
