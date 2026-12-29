@@ -3,155 +3,554 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CloudDeployX — Repo Readiness & Role-Fit Scanner</title>
+  <title>CloudDeployX — Repo Readiness &amp; Role-Fit Scanner</title>
   <style>
     :root {
-      color-scheme: dark light;
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --border: #253045;
-      --text: #e6edf7;
-      --muted: #93a3bc;
+      --bg: #070a10;
+      --bg-elevated: #0e1420;
+      --surface: #121a28;
+      --surface-hover: #172133;
+      --border: #223049;
+      --text: #edf2f7;
+      --muted: #8b9bb4;
       --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
       --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --cyan: #06b6d4;
       --yellow: #eab308;
+      --yellow-soft: rgba(234, 179, 8, 0.14);
       --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(59, 130, 246, 0.16), transparent 70%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      min-height: 100vh;
     }
-    .container {
-      max-width: 880px;
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 10, 16, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 40px 20px 64px;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
-    header h1 { margin: 0 0 8px; font-size: 1.75rem; }
-    header p { margin: 0 0 24px; color: var(--muted); }
-    .card {
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .version-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--bg-elevated);
+    }
+
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .nav-link:hover { color: var(--text); }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 32px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .search-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 20px;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+      margin-bottom: 24px;
     }
-    form {
+
+    .search-form {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
     }
+
+    .input-wrap {
+      flex: 1 1 340px;
+      position: relative;
+    }
+
     input[type="text"] {
-      flex: 1 1 320px;
-      padding: 12px 14px;
-      border-radius: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 9px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--bg-elevated);
       color: var(--text);
       font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    button {
-      padding: 12px 20px;
-      border-radius: 8px;
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-primary {
+      padding: 13px 22px;
+      border-radius: 9px;
       border: none;
-      background: var(--accent);
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
       color: #fff;
       font-weight: 600;
+      font-size: 0.94rem;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    button:disabled { opacity: 0.6; cursor: wait; }
-    .examples { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
-    .examples button {
-      background: transparent;
+
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-secondary {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: #35496d;
+    }
+
+    .examples {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .chip {
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 4px 10px;
+      border-radius: 999px;
       font-size: 0.8rem;
-      margin-left: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .summary {
+
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .status-loading {
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+
+    .status-error {
+      background: var(--red-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .overview-card {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: 150px 1fr;
+      gap: 24px;
+      align-items: center;
     }
-    .metric-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .metric-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-    .bar-row { margin-bottom: 12px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
-    .bar-track { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
-    ul { margin: 8px 0 0; padding-left: 20px; }
-    li { margin-bottom: 6px; }
-    .error { color: var(--red); margin-top: 12px; }
+
+    @media (max-width: 680px) {
+      .overview-card { grid-template-columns: 1fr; text-align: center; }
+      .gauge-wrap { margin: 0 auto; }
+      .pill-group { justify-content: center; }
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 136px;
+      height: 136px;
+    }
+
+    .gauge-svg {
+      width: 136px;
+      height: 136px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: var(--bg-elevated);
+      stroke-width: 10;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-num {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .gauge-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .rating-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .badge-green { background: var(--green-soft); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-cyan { background: var(--accent-soft); color: #7dd3fc; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .badge-yellow { background: var(--yellow-soft); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
+    .badge-red { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    .role-heading {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .role-reason {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .meta-pill strong { color: var(--text); font-weight: 600; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .bar-row { margin-bottom: 14px; }
+    .bar-row:last-child { margin-bottom: 0; }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .bar-score { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    .bar-track {
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    .list-clean {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tag-pts {
+      flex: 0 0 auto;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--yellow-soft);
+      color: #fde047;
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tag-ok {
+      flex: 0 0 auto;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--green-soft);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>CloudDeployX Repo Readiness &amp; Role-Fit Scanner</h1>
-      <p>Audit any public GitHub repository across CI/CD, Docker, IaC, Observability, and Hygiene.</p>
-    </header>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">CX</span>
+        <span>CloudDeployX</span>
+        <span class="version-pill">v1.0.0</span>
+      </div>
+      <a class="nav-link" href="https://github.com/Attrivishal/CloudDeployX" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </div>
+  </nav>
 
-    <div class="card">
-      <form id="scanForm">
-        <input id="targetInput" type="text" placeholder="https://github.com/owner/repo or owner/repo" required />
-        <button id="scanBtn" type="submit">Scan Repository</button>
+  <main class="container">
+    <section class="hero">
+      <h1>DevOps &amp; Cloud Repo Readiness Scanner</h1>
+      <p>Audit any public GitHub repository across CI/CD security, Docker hardening, IaC, Observability, and Hygiene.</p>
+    </section>
+
+    <section class="search-card">
+      <form id="scanForm" class="search-form">
+        <div class="input-wrap">
+          <input id="targetInput" type="text" placeholder="https://github.com/owner/repo or owner/repo" required />
+        </div>
+        <button id="scanBtn" class="btn-primary" type="submit">Scan Repository</button>
       </form>
       <div class="examples">
-        Try:
-        <button type="button" data-repo="Attrivishal/CloudDeployX">Attrivishal/CloudDeployX</button>
+        <span>Try an example:</span>
+        <button type="button" class="chip" data-repo="Attrivishal/CloudDeployX">Attrivishal/CloudDeployX</button>
+        <button type="button" class="chip" data-repo="Attrivishal/server-health-check">Attrivishal/server-health-check</button>
       </div>
-      <div id="errorBox" class="error hidden"></div>
-    </div>
+      <div id="loadingBox" class="status-banner status-loading hidden">Cloning repository and running static-analysis checks...</div>
+      <div id="errorBox" class="status-banner status-error hidden"></div>
+    </section>
 
-    <div id="results" class="hidden">
-      <div class="card summary">
-        <div>
-          <div class="metric-label">Overall Readiness</div>
-          <div id="overallScore" class="metric-value">-</div>
+    <section id="results" class="hidden">
+      <div class="card overview-card">
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 120 120">
+            <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+            <circle id="gaugeCircle" class="gauge-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+          </svg>
+          <div class="gauge-center">
+            <span id="overallNum" class="gauge-num">0</span>
+            <span class="gauge-sub">out of 100</span>
+          </div>
         </div>
         <div>
-          <div class="metric-label">Best-Fit Role</div>
-          <div id="bestRole" class="metric-value">-</div>
-        </div>
-        <div>
-          <div class="metric-label">Files Scanned</div>
-          <div id="filesScanned" class="metric-value">-</div>
+          <span id="ratingBadge" class="rating-badge badge-cyan">EVALUATING</span>
+          <h2 id="bestRole" class="role-heading">-</h2>
+          <p id="roleReason" class="role-reason">-</p>
+          <div id="metaPills" class="pill-group"></div>
         </div>
       </div>
 
-      <div class="card">
-        <h3>Pillar Breakdown</h3>
-        <div id="pillars"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Pillar Breakdown</h3>
+          </div>
+          <div id="pillars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Role-Fit Scores</h3>
+          </div>
+          <div id="roles"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Top Recommendations</h3>
+          </div>
+          <ul id="recommendations" class="list-clean"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Detected Strengths</h3>
+          </div>
+          <ul id="strengths" class="list-clean"></ul>
+        </div>
       </div>
 
       <div class="card">
-        <h3>Role-Fit Scores</h3>
-        <div id="roles"></div>
+        <div class="card-header">
+          <h3 class="card-title">Suggested Resume Bullets</h3>
+          <button id="copyBulletsBtn" type="button" class="btn-secondary">Copy Bullets</button>
+        </div>
+        <ul id="bullets" class="list-clean"></ul>
       </div>
-
-      <div class="card">
-        <h3>Top Recommendations</h3>
-        <ul id="recommendations"></ul>
-      </div>
-
-      <div class="card">
-        <h3>Suggested Resume Bullets</h3>
-        <ul id="bullets"></ul>
-      </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
     const form = document.getElementById('scanForm');
     const input = document.getElementById('targetInput');
     const btn = document.getElementById('scanBtn');
+    const loadingBox = document.getElementById('loadingBox');
     const errorBox = document.getElementById('errorBox');
     const results = document.getElementById('results');
+    const copyBulletsBtn = document.getElementById('copyBulletsBtn');
+
+    let lastBullets = [];
 
     document.querySelectorAll('[data-repo]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -160,26 +559,61 @@
       });
     });
 
+    function colorForPercent(pct) {
+      if (pct >= 80) return '#22c55e';
+      if (pct >= 60) return '#06b6d4';
+      if (pct >= 40) return '#eab308';
+      return '#ef4444';
+    }
+
+    function badgeClassForScore(score) {
+      if (score >= 80) return 'rating-badge badge-green';
+      if (score >= 60) return 'rating-badge badge-cyan';
+      if (score >= 40) return 'rating-badge badge-yellow';
+      return 'rating-badge badge-red';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
     function renderBars(container, items, valueKey, maxKey, suffix) {
       container.innerHTML = '';
       for (const item of items) {
         const val = item[valueKey];
         const max = maxKey ? item[maxKey] : 100;
         const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+        const color = colorForPercent(pct);
         const row = document.createElement('div');
         row.className = 'bar-row';
         row.innerHTML = `
-          <div class="bar-head"><span>${item.label || item.role}</span><span>${val}${maxKey ? '/' + max : suffix}</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="bar-head">
+            <span>${escapeHtml(item.label || item.role)}</span>
+            <span class="bar-score">${val}${maxKey ? '/' + max : suffix}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct}%;background:${color};"></div>
+          </div>
         `;
         container.appendChild(row);
       }
     }
 
+    copyBulletsBtn.addEventListener('click', async () => {
+      if (!lastBullets.length) return;
+      const text = lastBullets.map((b) => `- ${b}`).join('\n');
+      await navigator.clipboard.writeText(text);
+      copyBulletsBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBulletsBtn.textContent = 'Copy Bullets'; }, 1500);
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       errorBox.classList.add('hidden');
       results.classList.add('hidden');
+      loadingBox.classList.remove('hidden');
       btn.disabled = true;
       btn.textContent = 'Scanning...';
 
@@ -194,28 +628,55 @@
           throw new Error(data.error || 'Scan failed');
         }
 
-        document.getElementById('overallScore').textContent = `${data.totalScore}/${data.maxScore} [${data.rating}]`;
+        const circumference = 314.16;
+        const offset = circumference - (data.totalScore / 100) * circumference;
+        const gaugeCircle = document.getElementById('gaugeCircle');
+        gaugeCircle.style.strokeDashoffset = String(offset);
+        gaugeCircle.style.stroke = colorForPercent(data.totalScore);
+
+        document.getElementById('overallNum').textContent = String(data.totalScore);
+        const ratingBadge = document.getElementById('ratingBadge');
+        ratingBadge.textContent = data.rating;
+        ratingBadge.className = badgeClassForScore(data.totalScore);
+
         document.getElementById('bestRole').textContent = data.bestFitRole.ready
           ? `${data.bestFitRole.role} (${data.bestFitRole.score}%)`
           : data.bestFitRole.role;
-        document.getElementById('filesScanned').textContent = data.detectedStack && data.detectedStack.length > 0
-          ? `${data.fileCount} (${data.detectedStack.join(', ')})`
-          : String(data.fileCount);
+        document.getElementById('roleReason').textContent = data.bestFitRole.reason || '';
+
+        const stackText = data.detectedStack && data.detectedStack.length > 0
+          ? data.detectedStack.join(', ')
+          : 'General';
+        document.getElementById('metaPills').innerHTML = `
+          <span class="meta-pill"><strong>Files:</strong> ${data.fileCount}</span>
+          <span class="meta-pill"><strong>Stack:</strong> ${escapeHtml(stackText)}</span>
+        `;
 
         renderBars(document.getElementById('pillars'), data.pillars, 'score', 'maxScore', '');
         renderBars(document.getElementById('roles'), data.roleFit, 'score', null, '%');
 
         const recList = document.getElementById('recommendations');
-        recList.innerHTML = data.recommendations.slice(0, 6).map((r) => `<li><strong>[+${r.points} pts]</strong> ${r.message}</li>`).join('') || '<li>No major gaps detected.</li>';
+        recList.innerHTML = data.recommendations.slice(0, 6)
+          .map((r) => `<li class="list-item"><span class="tag-pts">+${r.points} pts</span><span>${escapeHtml(r.message)}</span></li>`)
+          .join('') || '<li class="list-item"><span class="tag-ok">PASS</span><span>No major gaps detected.</span></li>';
 
+        const strengthList = document.getElementById('strengths');
+        strengthList.innerHTML = data.signals
+          .map((s) => `<li class="list-item"><span class="tag-ok">OK</span><span>${escapeHtml(s)}</span></li>`)
+          .join('') || '<li class="list-item"><span>No Cloud/DevOps signals detected yet.</span></li>';
+
+        lastBullets = data.resumeBullets || [];
         const bulletList = document.getElementById('bullets');
-        bulletList.innerHTML = data.resumeBullets.map((b) => `<li>${b}</li>`).join('') || '<li>Add more DevOps/Cloud signals to generate bullets.</li>';
+        bulletList.innerHTML = lastBullets
+          .map((b) => `<li class="list-item"><span>${escapeHtml(b)}</span></li>`)
+          .join('') || '<li class="list-item"><span>Add CI/CD, Docker, or IaC foundations to generate resume bullets.</span></li>';
 
         results.classList.remove('hidden');
       } catch (err) {
         errorBox.textContent = err.message;
         errorBox.classList.remove('hidden');
       } finally {
+        loadingBox.classList.add('hidden');
         btn.disabled = false;
         btn.textContent = 'Scan Repository';
       }

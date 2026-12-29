@@ -45,7 +45,8 @@ test('CloudDeployX server test suite', async (t) => {
     const res = await request('GET', '/');
     assert.strictEqual(res.statusCode, 200);
     assert.match(res.headers['content-type'], /text\/html/);
-    assert.match(res.body, /CloudDeployX Repo Readiness/);
+    assert.match(res.body, /CloudDeployX/);
+    assert.match(res.body, /Repo Readiness/);
   });
 
   await t.test('GET /health returns 200 and JSON status', async () => {
