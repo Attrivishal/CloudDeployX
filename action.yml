@@ -1,0 +1,45 @@
+name: 'CloudDeployX Repo Readiness Scanner'
+description: 'Audits a repository for Cloud, DevOps, SRE, and DevSecOps readiness and posts a Markdown summary.'
+author: 'Attrivishal'
+
+inputs:
+  path:
+    description: 'Relative path to the repository directory to scan'
+    required: false
+    default: '.'
+  min-score:
+    description: 'Minimum readiness score (0-100) required to pass'
+    required: false
+    default: '0'
+
+outputs:
+  score:
+    description: 'Overall readiness score (0-100)'
+    value: ${{ steps.scan.outputs.score }}
+  best-role:
+    description: 'Top recommended engineering role'
+    value: ${{ steps.scan.outputs.best_role }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install Scanner Dependencies
+      shell: bash
+      run: npm ci --omit=dev --prefix "${{ github.action_path }}"
+
+    - name: Run CloudDeployX Scanner
+      id: scan
+      shell: bash
+      run: |
+        node "${{ github.action_path }}/src/scanner/index.js" "${{ inputs.path }}" --markdown >> "$GITHUB_STEP_SUMMARY"
+        JSON_OUT=$(node "${{ github.action_path }}/src/scanner/index.js" "${{ inputs.path }}" --json)
+        SCORE=$(node -e "const d = JSON.parse(process.argv[1]); console.log(d.totalScore);" "$JSON_OUT")
+        ROLE=$(node -e "const d = JSON.parse(process.argv[1]); console.log(d.bestFitRole.role);" "$JSON_OUT")
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "best_role=$ROLE" >> "$GITHUB_OUTPUT"
+        node "${{ github.action_path }}/src/scanner/index.js" "${{ inputs.path }}" --min-score "${{ inputs.min-score }}"

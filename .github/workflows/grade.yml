@@ -36,6 +36,9 @@ jobs:
       - name: Verify Grader JSON Output
         run: npm run grade -- --json > /dev/null
 
+      - name: Run Repo Readiness Scanner
+        run: npm run scan -- . --min-score 60
+
   docker-build-check:
     name: Verify Docker Image Build
     runs-on: ubuntu-latest

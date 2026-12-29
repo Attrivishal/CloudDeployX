@@ -82,9 +82,40 @@ npm run lint
 
 | Command | Purpose |
 |---|---|
+| `npm run scan -- <path \| url>` | Audits a local folder or GitHub repo for Cloud/DevOps readiness and role fit. |
 | `npm run grade` | Runs the custom CloudDeployX exercise grader. |
 | `npm test` | Runs the Node.js test suite with the native test runner. |
-| `npm run lint` | Runs ESLint against the app, grader, and tests. |
+| `npm run lint` | Runs ESLint against the app, scanner, grader, and tests. |
+
+## Repo Readiness & Role-Fit Scanner
+
+Scan any local repository or public GitHub repository (even if it is not cloned locally) to get a `0–100` readiness score, best-fit role (*DevOps*, *Cloud / IaC*, *SRE / Observability*, *DevSecOps*), prioritized improvements, and tailored resume bullets:
+
+```bash
+# Scan the current repository
+npm run scan -- .
+
+# Scan any public GitHub repository directly
+npm run scan -- https://github.com/Attrivishal/CloudDeployX
+npm run scan -- Attrivishal/CloudDeployX
+
+# Export Markdown or JSON, or gate CI on a minimum score
+npm run scan -- . --markdown
+npm run scan -- . --json
+npm run scan -- . --min-score 70
+```
+
+### Use as a Reusable GitHub Action
+
+Any repository can run the CloudDeployX scanner in CI using `action.yml` to post a readiness summary directly in the GitHub Actions job summary:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: Attrivishal/CloudDeployX@main
+  with:
+    path: '.'
+    min-score: '60'
+```
 
 ## Learning Path
 

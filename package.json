@@ -4,13 +4,15 @@
   "description": "",
   "main": "src/app.js",
   "bin": {
-    "clouddeployx-grade": "src/grader/index.js"
+    "clouddeployx-grade": "src/grader/index.js",
+    "clouddeployx-scan": "src/scanner/index.js"
   },
   "scripts": {
     "start": "node src/app.js",
     "test": "node --test test/*.test.js",
     "lint": "eslint src/**/*.js test/**/*.js",
-    "grade": "node src/grader/index.js"
+    "grade": "node src/grader/index.js",
+    "scan": "node src/scanner/index.js"
   },
   "keywords": [],
   "author": "",

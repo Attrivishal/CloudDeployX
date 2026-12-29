@@ -1,0 +1,136 @@
+const styles = {
+  reset: '\x1b[0m',
+  bold: '\x1b[1m',
+  dim: '\x1b[2m',
+  red: '\x1b[31m',
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  cyan: '\x1b[36m',
+  white: '\x1b[37m'
+};
+
+function scoreColor(percent) {
+  if (percent >= 80) return styles.green;
+  if (percent >= 60) return styles.cyan;
+  if (percent >= 40) return styles.yellow;
+  return styles.red;
+}
+
+function formatTerminal(report) {
+  const lines = [];
+  lines.push('');
+  lines.push(`${styles.bold}${styles.cyan}▸ CloudDeployX Repo Readiness & Role-Fit Scanner${styles.reset}`);
+  lines.push(`${styles.dim}${'─'.repeat(64)}${styles.reset}`);
+  lines.push(`  Target: ${styles.white}${report.target}${styles.reset} (${report.fileCount} files scanned)`);
+  lines.push('');
+
+  for (const pillar of report.pillars) {
+    const pct = pillar.maxScore > 0 ? Math.round((pillar.score / pillar.maxScore) * 100) : 0;
+    const dots = '.'.repeat(Math.max(2, 42 - pillar.label.length));
+    const color = scoreColor(pct);
+    const scoreText = `${String(pillar.score).padStart(2)}/${pillar.maxScore}`;
+    lines.push(`  ${pillar.label} ${styles.dim}${dots}${styles.reset} ${color}${scoreText}${styles.reset}`);
+  }
+
+  const overallColor = scoreColor(report.totalScore);
+  lines.push('');
+  lines.push(`${styles.dim}${'═'.repeat(64)}${styles.reset}`);
+  lines.push(
+    `  ${styles.bold}Overall Readiness:${styles.reset} ${overallColor}${report.totalScore}/${report.maxScore} [${report.rating}]${styles.reset}`
+  );
+  lines.push(
+    `  ${styles.bold}Best-Fit Role:${styles.reset}     ${styles.green}${report.bestFitRole.role} (${report.bestFitRole.score}%)${styles.reset}`
+  );
+  lines.push(`${styles.dim}${'═'.repeat(64)}${styles.reset}`);
+
+  lines.push('');
+  lines.push(`  ${styles.bold}Role-Fit Breakdown:${styles.reset}`);
+  for (const item of report.roleFit) {
+    const dots = '.'.repeat(Math.max(2, 34 - item.role.length));
+    lines.push(`    ${item.role} ${styles.dim}${dots}${styles.reset} ${scoreColor(item.score)}${item.score}%${styles.reset}`);
+  }
+
+  if (report.signals.length > 0) {
+    lines.push('');
+    lines.push(`  ${styles.bold}Detected Strengths:${styles.reset}`);
+    for (const signal of report.signals) {
+      lines.push(`    ${styles.green}+${styles.reset} ${signal}`);
+    }
+  }
+
+  if (report.recommendations.length > 0) {
+    lines.push('');
+    lines.push(`  ${styles.bold}Top Recommendations:${styles.reset}`);
+    for (const rec of report.recommendations.slice(0, 6)) {
+      lines.push(`    ${styles.yellow}[+${rec.points} pts]${styles.reset} ${rec.message}`);
+    }
+  }
+
+  if (report.resumeBullets.length > 0) {
+    lines.push('');
+    lines.push(`  ${styles.bold}Suggested Resume Bullets:${styles.reset}`);
+    for (const bullet of report.resumeBullets) {
+      lines.push(`    - ${bullet}`);
+    }
+  }
+
+  lines.push('');
+  return lines.join('\n');
+}
+
+function formatMarkdown(report) {
+  const lines = [];
+  lines.push('# CloudDeployX Repo Readiness Report');
+  lines.push('');
+  lines.push(`- **Target:** \`${report.target}\` (${report.fileCount} files scanned)`);
+  lines.push(`- **Overall Score:** **${report.totalScore}/${report.maxScore}** (\`${report.rating}\`)`);
+  lines.push(`- **Best-Fit Role:** **${report.bestFitRole.role}** (${report.bestFitRole.score}%)`);
+  lines.push('');
+  lines.push('## Pillar Breakdown');
+  lines.push('');
+  lines.push('| Pillar | Score |');
+  lines.push('|---|---:|');
+  for (const pillar of report.pillars) {
+    lines.push(`| ${pillar.label} | ${pillar.score}/${pillar.maxScore} |`);
+  }
+
+  lines.push('');
+  lines.push('## Role-Fit Scores');
+  lines.push('');
+  lines.push('| Role | Fit |');
+  lines.push('|---|---:|');
+  for (const item of report.roleFit) {
+    lines.push(`| ${item.role} | ${item.score}% |`);
+  }
+
+  if (report.recommendations.length > 0) {
+    lines.push('');
+    lines.push('## Top Recommendations');
+    lines.push('');
+    for (const rec of report.recommendations.slice(0, 6)) {
+      lines.push(`- **[+${rec.points} pts]** (${rec.pillar}) ${rec.message}`);
+    }
+  }
+
+  if (report.resumeBullets.length > 0) {
+    lines.push('');
+    lines.push('## Suggested Resume Bullets');
+    lines.push('');
+    for (const bullet of report.resumeBullets) {
+      lines.push(`- ${bullet}`);
+    }
+  }
+
+  lines.push('');
+  return lines.join('\n');
+}
+
+function formatJson(report) {
+  return JSON.stringify(report, null, 2);
+}
+
+module.exports = {
+  formatTerminal,
+  formatMarkdown,
+  formatJson
+};
