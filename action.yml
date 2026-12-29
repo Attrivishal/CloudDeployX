@@ -1,6 +1,9 @@
 name: 'CloudDeployX Repo Readiness Scanner'
 description: 'Audits a repository for Cloud, DevOps, SRE, and DevSecOps readiness and posts a Markdown summary.'
 author: 'Attrivishal'
+branding:
+  icon: 'shield'
+  color: 'blue'
 
 inputs:
   path:
