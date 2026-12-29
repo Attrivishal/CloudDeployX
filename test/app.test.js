@@ -58,6 +58,15 @@ test('CloudDeployX server test suite', async (t) => {
     assert.strictEqual(typeof body.uptime, 'number');
   });
 
+  await t.test('GET /api/stats returns scan activity summary', async () => {
+    const res = await request('GET', '/api/stats');
+    assert.strictEqual(res.statusCode, 200);
+    assert.match(res.headers['content-type'], /application\/json/);
+    const body = JSON.parse(res.body);
+    assert.strictEqual(typeof body.totalScans, 'number');
+    assert.ok(Array.isArray(body.recentScans));
+  });
+
   await t.test('POST /api/scan rejects local paths and empty targets with 400', async () => {
     const res = await request('POST', '/api/scan', { target: '/etc/passwd' });
     assert.strictEqual(res.statusCode, 400);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CloudDeployX — Repo Readiness &amp; Role-Fit Scanner</title>
+  <title>CloudDeployX — Repo Readiness &amp; Role-Fit Scanner by Vishal Attri</title>
   <style>
     :root {
       --bg: #070a10;
@@ -31,7 +31,7 @@
       margin: 0;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(900px 420px at 50% -120px, rgba(59, 130, 246, 0.16), transparent 70%),
+        radial-gradient(960px 440px at 50% -120px, rgba(59, 130, 246, 0.18), transparent 70%),
         var(--bg);
       color: var(--text);
       line-height: 1.55;
@@ -40,7 +40,7 @@
 
     .topbar {
       border-bottom: 1px solid var(--border);
-      background: rgba(7, 10, 16, 0.85);
+      background: rgba(7, 10, 16, 0.88);
       backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
@@ -48,13 +48,14 @@
     }
 
     .topbar-inner {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 14px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -67,13 +68,13 @@
     }
 
     .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       background: linear-gradient(135deg, #3b82f6, #06b6d4);
       display: grid;
       place-items: center;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: #fff;
     }
@@ -88,6 +89,13 @@
       background: var(--bg-elevated);
     }
 
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
     .nav-link {
       color: var(--muted);
       text-decoration: none;
@@ -98,23 +106,50 @@
 
     .nav-link:hover { color: var(--text); }
 
+    .nav-cta {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .nav-cta:hover { background: rgba(59, 130, 246, 0.22); }
+
     .container {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 40px 24px 72px;
     }
 
     .hero {
       text-align: center;
-      max-width: 720px;
-      margin: 0 auto 32px;
+      max-width: 760px;
+      margin: 0 auto 28px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
 
     .hero h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+      margin: 0 0 12px;
+      font-size: clamp(1.9rem, 3.4vw, 2.65rem);
       letter-spacing: -0.03em;
-      line-height: 1.15;
+      line-height: 1.14;
     }
 
     .hero p {
@@ -127,8 +162,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+      padding: 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
       margin-bottom: 24px;
     }
 
@@ -140,7 +175,6 @@
 
     .input-wrap {
       flex: 1 1 340px;
-      position: relative;
     }
 
     input[type="text"] {
@@ -237,6 +271,36 @@
       color: #fca5a5;
     }
 
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 780px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -251,6 +315,7 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 16px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -442,6 +507,82 @@
       border: 1px solid rgba(34, 197, 94, 0.3);
     }
 
+    .activity-stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .stat-num { font-size: 1.25rem; font-weight: 700; }
+    .stat-lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .scan-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .scan-target {
+      color: #93c5fd;
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .scan-target:hover { text-decoration: underline; }
+
+    .scan-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .creator-card {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(6, 182, 212, 0.08));
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .creator-info h3 {
+      margin: 0 0 4px;
+      font-size: 1.08rem;
+    }
+
+    .creator-info p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 620px;
+    }
+
+    .creator-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -453,14 +594,19 @@
         <span>CloudDeployX</span>
         <span class="version-pill">v1.0.0</span>
       </div>
-      <a class="nav-link" href="https://github.com/Attrivishal/CloudDeployX" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      <div class="nav-actions">
+        <a class="nav-link" href="#activity">Live Activity</a>
+        <a class="nav-link" href="https://github.com/Attrivishal/CloudDeployX" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a class="nav-cta" href="https://github.com/Attrivishal" target="_blank" rel="noopener noreferrer">Built by @Attrivishal</a>
+      </div>
     </div>
   </nav>
 
   <main class="container">
     <section class="hero">
-      <h1>DevOps &amp; Cloud Repo Readiness Scanner</h1>
-      <p>Audit any public GitHub repository across CI/CD security, Docker hardening, IaC, Observability, and Hygiene.</p>
+      <span class="hero-eyebrow">Open-Source DevOps &amp; Cloud Portfolio Auditor</span>
+      <h1>Is Your GitHub Repo Ready for DevOps &amp; Cloud Roles?</h1>
+      <p>Paste any public GitHub repository to audit CI/CD security, Docker hardening, IaC, Observability, and Hygiene—and get an instant readiness score plus resume bullets.</p>
     </section>
 
     <section class="search-card">
@@ -477,6 +623,21 @@
       </div>
       <div id="loadingBox" class="status-banner status-loading hidden">Cloning repository and running static-analysis checks...</div>
       <div id="errorBox" class="status-banner status-error hidden"></div>
+    </section>
+
+    <section class="features-grid">
+      <div class="feature-card">
+        <h3>5-Pillar Static Analysis</h3>
+        <p>Inspects real files—workflows, Dockerfiles, Terraform/K8s, health/metrics endpoints, tests, and leaked secrets.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Honest Role-Fit Scoring</h3>
+        <p>Scores alignment for DevOps, Cloud/IaC, SRE, and DevSecOps roles without inflating non-cloud repos.</p>
+      </div>
+      <div class="feature-card">
+        <h3>CI Action &amp; Resume Ready</h3>
+        <p>Use as a Reusable GitHub Action in PRs or copy generated resume bullets directly into your CV.</p>
+      </div>
     </section>
 
     <section id="results" class="hidden">
@@ -534,9 +695,43 @@
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">Suggested Resume Bullets</h3>
-          <button id="copyBulletsBtn" type="button" class="btn-secondary">Copy Bullets</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="copyBulletsBtn" type="button" class="btn-secondary">Copy Bullets</button>
+            <button id="copyReportBtn" type="button" class="btn-secondary">Copy Markdown Report</button>
+          </div>
         </div>
         <ul id="bullets" class="list-clean"></ul>
+      </div>
+    </section>
+
+    <section id="activity" class="card">
+      <div class="card-header">
+        <h3 class="card-title">Community Scan Activity</h3>
+        <button id="refreshStatsBtn" type="button" class="btn-secondary">Refresh</button>
+      </div>
+      <div class="activity-stats">
+        <div class="stat-box">
+          <div id="statTotalScans" class="stat-num">0</div>
+          <div class="stat-lbl">Total Scans</div>
+        </div>
+        <div class="stat-box">
+          <div id="statUniqueRepos" class="stat-num">0</div>
+          <div class="stat-lbl">Recent Unique Repos</div>
+        </div>
+      </div>
+      <ul id="recentScansList" class="list-clean">
+        <li class="list-item"><span class="scan-meta">No scans recorded yet. Run a scan above to appear here.</span></li>
+      </ul>
+    </section>
+
+    <section class="creator-card">
+      <div class="creator-info">
+        <h3>Built by Vishal Attri (@Attrivishal) — DevOps &amp; Cloud Engineer</h3>
+        <p>I build practical CI/CD automation, containerized microservices, Infrastructure as Code, and observability tooling. Open to DevOps, Cloud, SRE, and Platform Engineering roles.</p>
+      </div>
+      <div class="creator-links">
+        <a class="btn-primary" style="text-decoration:none;" href="https://github.com/Attrivishal" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
+        <a class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;" href="https://github.com/Attrivishal/CloudDeployX" target="_blank" rel="noopener noreferrer">Star CloudDeployX</a>
       </div>
     </section>
   </main>
@@ -549,8 +744,11 @@
     const errorBox = document.getElementById('errorBox');
     const results = document.getElementById('results');
     const copyBulletsBtn = document.getElementById('copyBulletsBtn');
+    const copyReportBtn = document.getElementById('copyReportBtn');
+    const refreshStatsBtn = document.getElementById('refreshStatsBtn');
 
     let lastBullets = [];
+    let lastReportData = null;
 
     document.querySelectorAll('[data-repo]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -601,6 +799,43 @@
       }
     }
 
+    async function loadCommunityStats() {
+      try {
+        const res = await fetch('/api/stats');
+        if (!res.ok) return;
+        const stats = await res.json();
+        document.getElementById('statTotalScans').textContent = String(stats.totalScans || 0);
+        document.getElementById('statUniqueRepos').textContent = String(stats.uniqueRepos || 0);
+        const list = document.getElementById('recentScansList');
+        if (!stats.recentScans || stats.recentScans.length === 0) {
+          list.innerHTML = '<li class="list-item"><span class="scan-meta">No scans recorded yet. Run a scan above to appear here.</span></li>';
+          return;
+        }
+        list.innerHTML = '';
+        for (const item of stats.recentScans) {
+          const li = document.createElement('li');
+          li.className = 'list-item';
+          const shortTime = new Date(item.scannedAt).toLocaleString();
+          li.innerHTML = `
+            <div class="scan-row">
+              <div>
+                <button type="button" class="scan-target">${escapeHtml(item.target)}</button>
+                <div class="scan-meta">${escapeHtml(item.bestRole)} · ${escapeHtml(shortTime)}</div>
+              </div>
+              <span class="tag-ok">${item.totalScore}/100 [${escapeHtml(item.rating)}]</span>
+            </div>
+          `;
+          li.querySelector('.scan-target').addEventListener('click', () => {
+            input.value = item.target;
+            form.requestSubmit();
+          });
+          list.appendChild(li);
+        }
+      } catch {
+        // Ignore transient stats fetch errors
+      }
+    }
+
     copyBulletsBtn.addEventListener('click', async () => {
       if (!lastBullets.length) return;
       const text = lastBullets.map((b) => `- ${b}`).join('\n');
@@ -608,6 +843,28 @@
       copyBulletsBtn.textContent = 'Copied!';
       setTimeout(() => { copyBulletsBtn.textContent = 'Copy Bullets'; }, 1500);
     });
+
+    copyReportBtn.addEventListener('click', async () => {
+      if (!lastReportData) return;
+      const d = lastReportData;
+      const md = [
+        `# CloudDeployX Repo Readiness Report`,
+        `- **Target:** \`${d.target}\` (${d.fileCount} files)`,
+        `- **Score:** **${d.totalScore}/${d.maxScore}** (\`${d.rating}\`)`,
+        `- **Best-Fit Role:** ${d.bestFitRole.ready ? `${d.bestFitRole.role} (${d.bestFitRole.score}%)` : d.bestFitRole.role}`,
+        '',
+        '## Pillars',
+        ...d.pillars.map((p) => `- ${p.label}: ${p.score}/${p.maxScore}`),
+        '',
+        '## Top Recommendations',
+        ...d.recommendations.slice(0, 6).map((r) => `- [+${r.points} pts] ${r.message}`)
+      ].join('\n');
+      await navigator.clipboard.writeText(md);
+      copyReportBtn.textContent = 'Copied!';
+      setTimeout(() => { copyReportBtn.textContent = 'Copy Markdown Report'; }, 1500);
+    });
+
+    refreshStatsBtn.addEventListener('click', loadCommunityStats);
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -628,6 +885,7 @@
           throw new Error(data.error || 'Scan failed');
         }
 
+        lastReportData = data;
         const circumference = 314.16;
         const offset = circumference - (data.totalScore / 100) * circumference;
         const gaugeCircle = document.getElementById('gaugeCircle');
@@ -672,6 +930,7 @@
           .join('') || '<li class="list-item"><span>Add CI/CD, Docker, or IaC foundations to generate resume bullets.</span></li>';
 
         results.classList.remove('hidden');
+        loadCommunityStats();
       } catch (err) {
         errorBox.textContent = err.message;
         errorBox.classList.remove('hidden');
@@ -681,6 +940,8 @@
         btn.textContent = 'Scan Repository';
       }
     });
+
+    loadCommunityStats();
   </script>
 </body>
 </html>

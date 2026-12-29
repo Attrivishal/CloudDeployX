@@ -8,6 +8,7 @@ test/
 scripts/
 exercises/
 docs/
+data/
 *.md
 *.html
 *.m

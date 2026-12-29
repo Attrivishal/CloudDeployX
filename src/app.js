@@ -4,7 +4,59 @@ const path = require('path');
 const { runScan, isRemoteTarget } = require('./scanner/index');
 
 const INDEX_HTML_PATH = path.join(__dirname, 'public', 'index.html');
+const STATS_FILE_PATH = process.env.SCAN_STATS_FILE || path.join(__dirname, '..', 'data', 'scans.json');
 const MAX_BODY_BYTES = 16 * 1024;
+const MAX_RECENT_SCANS = 12;
+
+function loadStats() {
+  try {
+    if (fs.existsSync(STATS_FILE_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(STATS_FILE_PATH, 'utf8'));
+      return {
+        totalScans: Number(parsed.totalScans) || 0,
+        recentScans: Array.isArray(parsed.recentScans) ? parsed.recentScans : []
+      };
+    }
+  } catch {
+    // Fallback to empty stats if file is unreadable
+  }
+  return { totalScans: 0, recentScans: [] };
+}
+
+function saveStats(stats) {
+  try {
+    fs.mkdirSync(path.dirname(STATS_FILE_PATH), { recursive: true });
+    fs.writeFileSync(STATS_FILE_PATH, JSON.stringify(stats, null, 2), 'utf8');
+  } catch {
+    // Non-fatal if stats persistence fails in read-only environments
+  }
+}
+
+function recordScan(report) {
+  const stats = loadStats();
+  stats.totalScans += 1;
+  stats.recentScans.unshift({
+    target: report.target,
+    totalScore: report.totalScore,
+    rating: report.rating,
+    bestRole: report.bestFitRole ? report.bestFitRole.role : 'N/A',
+    detectedStack: Array.isArray(report.detectedStack) ? report.detectedStack : [],
+    scannedAt: new Date().toISOString()
+  });
+  stats.recentScans = stats.recentScans.slice(0, MAX_RECENT_SCANS);
+  saveStats(stats);
+  return stats;
+}
+
+function getPublicStats() {
+  const stats = loadStats();
+  const uniqueRepos = new Set(stats.recentScans.map((s) => s.target)).size;
+  return {
+    totalScans: stats.totalScans,
+    uniqueRepos,
+    recentScans: stats.recentScans
+  };
+}
 
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
@@ -38,6 +90,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.url === '/api/stats' && req.method === 'GET') {
+    sendJson(res, 200, getPublicStats());
+    return;
+  }
+
   if (req.url === '/api/scan' && req.method === 'POST') {
     try {
       const { target } = await readJsonBody(req);
@@ -46,6 +103,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const report = runScan(target.trim());
+      recordScan(report);
       sendJson(res, 200, report);
     } catch (err) {
       sendJson(res, 400, { error: err.message });
