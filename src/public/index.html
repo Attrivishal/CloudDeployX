@@ -195,8 +195,12 @@
         }
 
         document.getElementById('overallScore').textContent = `${data.totalScore}/${data.maxScore} [${data.rating}]`;
-        document.getElementById('bestRole').textContent = `${data.bestFitRole.role} (${data.bestFitRole.score}%)`;
-        document.getElementById('filesScanned').textContent = String(data.fileCount);
+        document.getElementById('bestRole').textContent = data.bestFitRole.ready
+          ? `${data.bestFitRole.role} (${data.bestFitRole.score}%)`
+          : data.bestFitRole.role;
+        document.getElementById('filesScanned').textContent = data.detectedStack && data.detectedStack.length > 0
+          ? `${data.fileCount} (${data.detectedStack.join(', ')})`
+          : String(data.fileCount);
 
         renderBars(document.getElementById('pillars'), data.pillars, 'score', 'maxScore', '');
         renderBars(document.getElementById('roles'), data.roleFit, 'score', null, '%');

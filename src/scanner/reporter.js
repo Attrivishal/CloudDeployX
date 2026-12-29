@@ -22,6 +22,9 @@ function formatTerminal(report) {
   lines.push(`${styles.bold}${styles.cyan}▸ CloudDeployX Repo Readiness & Role-Fit Scanner${styles.reset}`);
   lines.push(`${styles.dim}${'─'.repeat(64)}${styles.reset}`);
   lines.push(`  Target: ${styles.white}${report.target}${styles.reset} (${report.fileCount} files scanned)`);
+  if (report.detectedStack && report.detectedStack.length > 0) {
+    lines.push(`  Stack:  ${styles.dim}${report.detectedStack.join(', ')}${styles.reset}`);
+  }
   lines.push('');
 
   for (const pillar of report.pillars) {
@@ -38,9 +41,15 @@ function formatTerminal(report) {
   lines.push(
     `  ${styles.bold}Overall Readiness:${styles.reset} ${overallColor}${report.totalScore}/${report.maxScore} [${report.rating}]${styles.reset}`
   );
+  const roleText = report.bestFitRole.ready
+    ? `${styles.green}${report.bestFitRole.role} (${report.bestFitRole.score}%)${styles.reset}`
+    : `${styles.yellow}${report.bestFitRole.role}${styles.reset}`;
   lines.push(
-    `  ${styles.bold}Best-Fit Role:${styles.reset}     ${styles.green}${report.bestFitRole.role} (${report.bestFitRole.score}%)${styles.reset}`
+    `  ${styles.bold}Best-Fit Role:${styles.reset}     ${roleText}`
   );
+  if (report.bestFitRole.reason) {
+    lines.push(`  ${styles.dim}${report.bestFitRole.reason}${styles.reset}`);
+  }
   lines.push(`${styles.dim}${'═'.repeat(64)}${styles.reset}`);
 
   lines.push('');
@@ -83,8 +92,14 @@ function formatMarkdown(report) {
   lines.push('# CloudDeployX Repo Readiness Report');
   lines.push('');
   lines.push(`- **Target:** \`${report.target}\` (${report.fileCount} files scanned)`);
+  if (report.detectedStack && report.detectedStack.length > 0) {
+    lines.push(`- **Detected Stack:** ${report.detectedStack.join(', ')}`);
+  }
   lines.push(`- **Overall Score:** **${report.totalScore}/${report.maxScore}** (\`${report.rating}\`)`);
-  lines.push(`- **Best-Fit Role:** **${report.bestFitRole.role}** (${report.bestFitRole.score}%)`);
+  const mdRole = report.bestFitRole.ready
+    ? `**${report.bestFitRole.role}** (${report.bestFitRole.score}%)`
+    : `**${report.bestFitRole.role}** — ${report.bestFitRole.reason}`;
+  lines.push(`- **Best-Fit Role:** ${mdRole}`);
   lines.push('');
   lines.push('## Pillar Breakdown');
   lines.push('');

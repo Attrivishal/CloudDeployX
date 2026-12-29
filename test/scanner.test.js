@@ -18,15 +18,19 @@ function createTempRepo(files) {
 }
 
 test('CloudDeployX Repo Readiness Scanner', async (t) => {
-  await t.test('scores a minimal repo low and generates actionable recommendations', () => {
+  await t.test('scores a minimal repo low and marks it Not Cloud/DevOps Ready Yet', () => {
     const dir = createTempRepo({
+      'package.json': '{"name":"sample-node-app"}\n',
       'index.js': 'console.log("hello");\n'
     });
     try {
       const report = scanRepository(dir);
       assert.ok(report.totalScore < 40);
       assert.strictEqual(report.rating, 'EARLY STAGE');
-      assert.ok(report.recommendations.length > 0);
+      assert.strictEqual(report.bestFitRole.ready, false);
+      assert.strictEqual(report.bestFitRole.role, 'Not Cloud/DevOps Ready Yet');
+      assert.ok(report.detectedStack.includes('Node.js'));
+      assert.ok(report.recommendations.some((r) => r.message.includes('node:20-alpine')));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

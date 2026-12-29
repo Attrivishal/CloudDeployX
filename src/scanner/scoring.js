@@ -26,6 +26,20 @@ const ROLE_WEIGHTS = [
   }
 ];
 
+function detectProjectStack(ctx) {
+  const stack = [];
+  if (ctx.files.includes('package.json')) stack.push('Node.js');
+  if (ctx.files.some((f) => /^(requirements\.txt|pyproject\.toml|Pipfile)$/i.test(f))) stack.push('Python');
+  if (ctx.files.includes('go.mod')) stack.push('Go');
+  if (ctx.files.includes('Cargo.toml')) stack.push('Rust');
+  if (ctx.files.some((f) => /^(pom\.xml|build\.gradle)$/i.test(f))) stack.push('Java');
+  if (ctx.files.some((f) => /\.tf$/i.test(f))) stack.push('Terraform');
+  if (ctx.files.some((f) => /(^|\/)Dockerfile/i.test(f))) stack.push('Docker');
+  if (ctx.files.some((f) => /^\.github\/workflows\//i.test(f))) stack.push('GitHub Actions');
+  if (stack.length === 0 && ctx.files.some((f) => /\.html?$/i.test(f))) stack.push('Static Web / HTML');
+  return stack;
+}
+
 function getRatingLabel(score) {
   if (score >= 80) return 'PRODUCTION-GRADE';
   if (score >= 60) return 'SOLID FOUNDATION';
@@ -85,6 +99,49 @@ function generateResumeBullets(pillarsById) {
  * Scans a repository directory and returns a structured readiness and role-fit report.
  * @param {string} targetDir
  */
+function determineBestFitRole(pillarsById, roleFit, detectedStack) {
+  const { cicd, docker, iac } = pillarsById;
+  const hasCoreInfra = cicd.score > 0 || docker.score > 0 || iac.score > 0;
+  const top = roleFit[0];
+
+  if (!hasCoreInfra || top.score < 35) {
+    const stackText = detectedStack.length > 0 ? detectedStack.join(', ') : 'General code';
+    return {
+      role: 'Not Cloud/DevOps Ready Yet',
+      score: top.score,
+      ready: false,
+      reason: `Detected ${stackText} project with no CI/CD, Docker, or IaC foundation yet.`
+    };
+  }
+
+  return {
+    role: top.role,
+    score: top.score,
+    ready: true,
+    reason: `Strongest alignment in ${top.role} based on detected CI/CD, container, and infrastructure signals.`
+  };
+}
+
+function personalizeRecommendations(recommendations, detectedStack) {
+  const isNode = detectedStack.includes('Node.js');
+  const isPython = detectedStack.includes('Python');
+  const isGo = detectedStack.includes('Go');
+
+  return recommendations.map((rec) => {
+    if (rec.pillar === 'Docker' && rec.points === 5) {
+      if (isNode) return { ...rec, message: 'Add a node:20-alpine Dockerfile with non-root USER node and npm ci --omit=dev' };
+      if (isPython) return { ...rec, message: 'Add a python:3.12-slim Dockerfile with non-root USER and --no-cache-dir' };
+      if (isGo) return { ...rec, message: 'Add a multi-stage golang:1.22 -> distroless Dockerfile for a minimal binary image' };
+    }
+    if (rec.pillar === 'CI/CD' && rec.points === 6) {
+      if (isNode) return { ...rec, message: 'Add .github/workflows/ci.yml running npm ci, npm run lint, and npm test' };
+      if (isPython) return { ...rec, message: 'Add .github/workflows/ci.yml running ruff/flake8 and pytest' };
+      if (isGo) return { ...rec, message: 'Add .github/workflows/ci.yml running go vet and go test ./...' };
+    }
+    return rec;
+  });
+}
+
 function scanRepository(targetDir) {
   const resolvedDir = path.resolve(targetDir);
   if (!fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) {
@@ -98,6 +155,7 @@ function scanRepository(targetDir) {
     read: (relPath) => readFileSafe(resolvedDir, relPath)
   };
 
+  const detectedStack = detectProjectStack(ctx);
   const pillars = [
     detectCicd(ctx),
     detectDocker(ctx),
@@ -111,19 +169,22 @@ function scanRepository(targetDir) {
   const maxScore = pillars.reduce((sum, p) => sum + p.maxScore, 0);
   const rating = getRatingLabel(totalScore);
   const roleFit = computeRoleFit(pillarsById);
+  const bestFitRole = determineBestFitRole(pillarsById, roleFit, detectedStack);
   const signals = pillars.flatMap((p) => p.signals);
-  const recommendations = pillars
+  const rawRecommendations = pillars
     .flatMap((p) => p.recommendations)
     .sort((a, b) => b.points - a.points);
+  const recommendations = personalizeRecommendations(rawRecommendations, detectedStack);
   const resumeBullets = generateResumeBullets(pillarsById);
 
   return {
     target: resolvedDir,
     fileCount: files.length,
+    detectedStack,
     totalScore,
     maxScore,
     rating,
-    bestFitRole: roleFit[0],
+    bestFitRole,
     roleFit,
     pillars,
     signals,
