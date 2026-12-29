@@ -50,4 +50,4 @@ jobs :
       - name : "Deploy to production"
         run : echo "Deploying to production environment"
 
-       - run : echo "Deployment done"
+      - run : echo "Deployment done"
