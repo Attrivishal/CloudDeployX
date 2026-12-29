@@ -14,6 +14,10 @@ inputs:
     description: 'Minimum readiness score (0-100) required to pass'
     required: false
     default: '0'
+  comment-pr:
+    description: 'Post readiness report as a comment on pull requests'
+    required: false
+    default: 'true'
 
 outputs:
   score:
@@ -39,10 +43,32 @@ runs:
       id: scan
       shell: bash
       run: |
-        node "${{ github.action_path }}/src/scanner/index.js" "${{ inputs.path }}" --markdown >> "$GITHUB_STEP_SUMMARY"
+        node "${{ github.action_path }}/src/scanner/index.js" "${{ inputs.path }}" --markdown > /tmp/clouddeployx-report.md
+        cat /tmp/clouddeployx-report.md >> "$GITHUB_STEP_SUMMARY"
         JSON_OUT=$(node "${{ github.action_path }}/src/scanner/index.js" "${{ inputs.path }}" --json)
         SCORE=$(node -e "const d = JSON.parse(process.argv[1]); console.log(d.totalScore);" "$JSON_OUT")
         ROLE=$(node -e "const d = JSON.parse(process.argv[1]); console.log(d.bestFitRole.role);" "$JSON_OUT")
         echo "score=$SCORE" >> "$GITHUB_OUTPUT"
         echo "best_role=$ROLE" >> "$GITHUB_OUTPUT"
-        node "${{ github.action_path }}/src/scanner/index.js" "${{ inputs.path }}" --min-score "${{ inputs.min-score }}"
+
+    - name: Comment on Pull Request
+      if: ${{ github.event_name == 'pull_request' && inputs.comment-pr == 'true' }}
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const marker = '<!-- clouddeployx-readiness-report -->';
+          const body = `${marker}\n${fs.readFileSync('/tmp/clouddeployx-report.md', 'utf8')}`;
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          const comments = await github.rest.issues.listComments({ owner, repo, issue_number });
+          const existing = comments.data.find((c) => c.body && c.body.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+          } else {
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+          }
+
+    - name: Enforce Minimum Score
+      shell: bash
+      run: node "${{ github.action_path }}/src/scanner/index.js" "${{ inputs.path }}" --min-score "${{ inputs.min-score }}"

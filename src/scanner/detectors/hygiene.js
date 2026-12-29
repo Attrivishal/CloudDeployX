@@ -14,6 +14,24 @@ function detectHygiene(ctx) {
     (f) => /(^|\/)\.env(\.(?!example$|sample$|template$)[^/]+)?$/i.test(f) || /\.(pem|key|p12)$/i.test(f)
   );
 
+  const secretPatterns = [
+    /AKIA[0-9A-Z]{16}/,
+    /ghp_[A-Za-z0-9]{36}/,
+    /github_pat_[A-Za-z0-9_]{22,}/,
+    /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/
+  ];
+
+  const filesWithSecrets = [];
+  for (const file of ctx.files) {
+    if (file.startsWith('src/scanner/') || file.startsWith('test/') || file.startsWith('docs/')) {
+      continue;
+    }
+    const content = ctx.read(file);
+    if (content && secretPatterns.some((pat) => pat.test(content))) {
+      filesWithSecrets.push(file);
+    }
+  }
+
   const signals = [];
   const recommendations = [];
   let score = 0;
@@ -62,15 +80,24 @@ function detectHygiene(ctx) {
     });
   }
 
-  if (sensitiveFiles.length === 0) {
+  if (sensitiveFiles.length === 0 && filesWithSecrets.length === 0) {
     score += 2;
-    signals.push('No committed .env or private key files');
+    signals.push('No committed .env, key files, or hardcoded secrets');
   } else {
-    recommendations.push({
-      points: 2,
-      pillar: 'Hygiene',
-      message: `Remove sensitive files from repository (${sensitiveFiles.join(', ')})`
-    });
+    if (sensitiveFiles.length > 0) {
+      recommendations.push({
+        points: 2,
+        pillar: 'Hygiene',
+        message: `Remove sensitive files from repository (${sensitiveFiles.join(', ')})`
+      });
+    }
+    if (filesWithSecrets.length > 0) {
+      recommendations.push({
+        points: 2,
+        pillar: 'Hygiene',
+        message: `Remove hardcoded credentials/keys detected in: ${filesWithSecrets.join(', ')}`
+      });
+    }
   }
 
   return {

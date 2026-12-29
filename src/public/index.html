@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudDeployX — Repo Readiness & Role-Fit Scanner</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --border: #253045;
+      --text: #e6edf7;
+      --muted: #93a3bc;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    header p { margin: 0 0 24px; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      flex: 1 1 320px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .examples { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
+    .examples button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      margin-left: 6px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .metric-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    .error { color: var(--red); margin-top: 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CloudDeployX Repo Readiness &amp; Role-Fit Scanner</h1>
+      <p>Audit any public GitHub repository across CI/CD, Docker, IaC, Observability, and Hygiene.</p>
+    </header>
+
+    <div class="card">
+      <form id="scanForm">
+        <input id="targetInput" type="text" placeholder="https://github.com/owner/repo or owner/repo" required />
+        <button id="scanBtn" type="submit">Scan Repository</button>
+      </form>
+      <div class="examples">
+        Try:
+        <button type="button" data-repo="Attrivishal/CloudDeployX">Attrivishal/CloudDeployX</button>
+      </div>
+      <div id="errorBox" class="error hidden"></div>
+    </div>
+
+    <div id="results" class="hidden">
+      <div class="card summary">
+        <div>
+          <div class="metric-label">Overall Readiness</div>
+          <div id="overallScore" class="metric-value">-</div>
+        </div>
+        <div>
+          <div class="metric-label">Best-Fit Role</div>
+          <div id="bestRole" class="metric-value">-</div>
+        </div>
+        <div>
+          <div class="metric-label">Files Scanned</div>
+          <div id="filesScanned" class="metric-value">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Pillar Breakdown</h3>
+        <div id="pillars"></div>
+      </div>
+
+      <div class="card">
+        <h3>Role-Fit Scores</h3>
+        <div id="roles"></div>
+      </div>
+
+      <div class="card">
+        <h3>Top Recommendations</h3>
+        <ul id="recommendations"></ul>
+      </div>
+
+      <div class="card">
+        <h3>Suggested Resume Bullets</h3>
+        <ul id="bullets"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('scanForm');
+    const input = document.getElementById('targetInput');
+    const btn = document.getElementById('scanBtn');
+    const errorBox = document.getElementById('errorBox');
+    const results = document.getElementById('results');
+
+    document.querySelectorAll('[data-repo]').forEach((el) => {
+      el.addEventListener('click', () => {
+        input.value = el.dataset.repo;
+        form.requestSubmit();
+      });
+    });
+
+    function renderBars(container, items, valueKey, maxKey, suffix) {
+      container.innerHTML = '';
+      for (const item of items) {
+        const val = item[valueKey];
+        const max = maxKey ? item[maxKey] : 100;
+        const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+          <div class="bar-head"><span>${item.label || item.role}</span><span>${val}${maxKey ? '/' + max : suffix}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        `;
+        container.appendChild(row);
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.add('hidden');
+      results.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Scanning...';
+
+      try {
+        const res = await fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target: input.value.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Scan failed');
+        }
+
+        document.getElementById('overallScore').textContent = `${data.totalScore}/${data.maxScore} [${data.rating}]`;
+        document.getElementById('bestRole').textContent = `${data.bestFitRole.role} (${data.bestFitRole.score}%)`;
+        document.getElementById('filesScanned').textContent = String(data.fileCount);
+
+        renderBars(document.getElementById('pillars'), data.pillars, 'score', 'maxScore', '');
+        renderBars(document.getElementById('roles'), data.roleFit, 'score', null, '%');
+
+        const recList = document.getElementById('recommendations');
+        recList.innerHTML = data.recommendations.slice(0, 6).map((r) => `<li><strong>[+${r.points} pts]</strong> ${r.message}</li>`).join('') || '<li>No major gaps detected.</li>';
+
+        const bulletList = document.getElementById('bullets');
+        bulletList.innerHTML = data.resumeBullets.map((b) => `<li>${b}</li>`).join('') || '<li>Add more DevOps/Cloud signals to generate bullets.</li>';
+
+        results.classList.remove('hidden');
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Scan Repository';
+      }
+    });
+  </script>
+</body>
+</html>

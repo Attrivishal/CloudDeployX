@@ -100,6 +100,23 @@ test('CloudDeployX Repo Readiness Scanner', async (t) => {
     assert.strictEqual(normalizeRemoteUrl('Attrivishal/CloudDeployX'), 'https://github.com/Attrivishal/CloudDeployX.git');
   });
 
+  await t.test('detects hardcoded secrets in repository files', () => {
+    const dir = createTempRepo({
+      'config.js': 'const awsKey = "AKIA1234567890ABCDEF";\n'
+    });
+    try {
+      const report = scanRepository(dir);
+      const hygiene = report.pillars.find((p) => p.id === 'hygiene');
+      assert.strictEqual(hygiene.score, 0);
+      assert.ok(
+        report.recommendations.some((r) => r.message.includes('config.js')),
+        'Expected hardcoded secret recommendation referencing config.js'
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   await t.test('scans CloudDeployX itself without errors', () => {
     const report = scanRepository(path.resolve(__dirname, '..'));
     assert.ok(report.totalScore >= 60);

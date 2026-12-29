@@ -111,10 +111,36 @@ Any repository can run the CloudDeployX scanner in CI using `action.yml` to post
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: Attrivishal/CloudDeployX@main
+- uses: Attrivishal/CloudDeployX@v1.0.0
   with:
     path: '.'
     min-score: '60'
+    comment-pr: 'true'
+```
+
+### Sample Output
+
+```text
+▸ CloudDeployX Repo Readiness & Role-Fit Scanner
+────────────────────────────────────────────────────────────────
+  Target: https://github.com/Attrivishal/CloudDeployX (56 files scanned)
+
+  CI/CD & Pipeline Security ................. 22/25
+  Containerization .......................... 20/20
+  Infrastructure as Code ....................  0/20
+  Observability & Reliability ...............  9/15
+  Testing, Docs & Hygiene ................... 20/20
+
+════════════════════════════════════════════════════════════════
+  Overall Readiness: 71/100 [SOLID FOUNDATION]
+  Best-Fit Role:     DevSecOps Engineer (86%)
+════════════════════════════════════════════════════════════════
+
+  Role-Fit Breakdown:
+    DevSecOps Engineer ................ 86%
+    DevOps / CI-CD Engineer ........... 85%
+    SRE / Observability Engineer ...... 80%
+    Cloud / IaC Engineer .............. 48%
 ```
 
 ## Learning Path

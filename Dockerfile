@@ -1,13 +1,15 @@
 FROM node:20-alpine
 
+RUN apk add --no-cache git
+
 WORKDIR /app
 
 # Install production dependencies only
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-# Copy application source
-COPY src/app.js ./src/app.js
+# Copy application and scanner source
+COPY src/ ./src/
 
 EXPOSE 3000
 
