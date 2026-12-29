@@ -1,372 +1,920 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CloudDeployX — Repo Readiness &amp; Role-Fit Scanner by Vishal Attri</title>
+  <meta name="theme-color" content="#24221f" />
+
+  <title>CloudDeployX — Repository Readiness & Role-Fit Scanner by Vishal Attri</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
   <style>
+    /* =====================================
+       1. DESIGN TOKENS
+    ===================================== */
+
     :root {
-      --bg: #070a10;
-      --bg-elevated: #0e1420;
-      --surface: #121a28;
-      --surface-hover: #172133;
-      --border: #223049;
-      --text: #edf2f7;
-      --muted: #8b9bb4;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.14);
-      --cyan: #06b6d4;
-      --yellow: #eab308;
-      --yellow-soft: rgba(234, 179, 8, 0.14);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.14);
+      color-scheme: dark;
+
+      --bg: #24221f;
+      --bg-soft: #2b2723;
+
+      --surface: #302b26;
+      --surface-2: #39322c;
+      --surface-3: #453b33;
+
+      --border: #494038;
+      --border-light: #5a4b3e;
+
+      --text: #f2ede5;
+      --text-secondary: #c1b5a5;
+      --muted: #958a7c;
+
+      --accent: #b76e50;
+      --accent-bright: #c27a5c;
+      --accent-soft: rgba(183, 110, 80, .14);
+
+      --green: #9aa386;
+      --green-soft: rgba(154, 163, 134, .14);
+
+      --cyan: #a3aaa0;
+
+      --yellow: #d2ad75;
+      --yellow-soft: rgba(210, 173, 117, .13);
+
+      --red: #c47d6d;
+      --red-soft: rgba(196, 125, 109, .13);
+
       --radius: 12px;
+      --radius-sm: 8px;
+
+      --shadow: 0 12px 35px rgba(0, 0, 0, .16);
     }
 
-    * { box-sizing: border-box; }
+    /* =====================================
+       2. GLOBAL STYLES
+    ===================================== */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
+    }
 
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(960px 440px at 50% -120px, rgba(59, 130, 246, 0.18), transparent 70%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.55;
       min-height: 100vh;
+
+      background:
+        radial-gradient(ellipse at 50% 0%,
+          rgba(183, 110, 80, .075),
+          transparent 55%),
+        #24221f;
+
+      color: var(--text);
+
+      font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      font-size: 14px;
+      line-height: 1.6;
+
+      -webkit-font-smoothing: antialiased;
     }
 
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    ::selection {
+      background: rgba(183, 110, 80, .3);
+      color: #fff;
+    }
+
+    /* =====================================
+       3. NAVIGATION
+    ===================================== */
+
     .topbar {
-      border-bottom: 1px solid var(--border);
-      background: rgba(7, 10, 16, 0.88);
-      backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 100;
+
+      background: rgba(36, 34, 31, .94);
+
+      border-bottom: 1px solid #403831;
+
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
 
     .topbar-inner {
-      max-width: 1060px;
+      max-width: 1160px;
+      min-height: 72px;
+
       margin: 0 auto;
-      padding: 14px 24px;
+      padding: 12px 28px;
+
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+
+      gap: 20px;
     }
+
+    /* =====================================
+       4. BRAND AND LOGO
+    ===================================== */
 
     .brand {
       display: flex;
       align-items: center;
+
       gap: 10px;
-      font-weight: 700;
+
       font-size: 1.05rem;
-      letter-spacing: -0.01em;
+      font-weight: 800;
+      letter-spacing: -.045em;
+
+      white-space: nowrap;
     }
 
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #3b82f6, #06b6d4);
-      display: grid;
-      place-items: center;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #fff;
+    .brand-logo {
+      display: flex;
+
+      width: 39px;
+      height: 39px;
+
+      flex-shrink: 0;
+
+      transition: transform .2s ease;
+    }
+
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .brand-logo:hover {
+      transform: translateY(-2px);
+    }
+
+    .brand-name {
+      color: var(--text);
+    }
+
+    .brand-x {
+      color: #c58a6c;
     }
 
     .version-pill {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      background: var(--bg-elevated);
+      padding: 3px 8px;
+
+      border: 1px solid #51463b;
+      border-radius: 6px;
+
+      background: #302b26;
+
+      color: #bca995;
+
+      font-family: "DM Mono", monospace;
+      font-size: .67rem;
+      font-weight: 500;
     }
+
+    /* =====================================
+       5. NAVIGATION LINKS
+    ===================================== */
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 23px;
     }
 
     .nav-link {
-      color: var(--muted);
+      color: #b5a999;
+
       text-decoration: none;
-      font-size: 0.88rem;
+
+      font-size: .83rem;
       font-weight: 500;
-      transition: color 0.15s ease;
+
+      transition: color .2s ease;
     }
 
-    .nav-link:hover { color: var(--text); }
+    .nav-link:hover {
+      color: #f2ede5;
+    }
 
     .nav-cta {
-      padding: 7px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      padding: 9px 14px;
+
+      border: 1px solid rgba(183, 110, 80, .38);
       border-radius: 8px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #93c5fd;
-      text-decoration: none;
-      font-size: 0.84rem;
+
+      background: rgba(183, 110, 80, .12);
+
+      color: #d9a58b;
+
+      font-size: .79rem;
       font-weight: 600;
+
+      text-decoration: none;
+
+      transition: all .2s ease;
     }
 
-    .nav-cta:hover { background: rgba(59, 130, 246, 0.22); }
+    .nav-cta:hover {
+      background: rgba(183, 110, 80, .2);
+      border-color: #b76e50;
+    }
+
+    /* =====================================
+       6. MAIN CONTAINER
+    ===================================== */
 
     .container {
-      max-width: 1060px;
+      width: min(100% - 48px, 1100px);
+
       margin: 0 auto;
-      padding: 40px 24px 72px;
+
+      padding: 58px 0 75px;
     }
 
+    /* =====================================
+       7. HERO SECTION
+    ===================================== */
+
     .hero {
+      max-width: 790px;
+
+      margin: 0 auto 35px;
+
       text-align: center;
-      max-width: 760px;
-      margin: 0 auto 28px;
     }
 
     .hero-eyebrow {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: #93c5fd;
-      background: var(--accent-soft);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+
+      margin-bottom: 20px;
+      padding: 7px 13px;
+
+      border: 1px solid rgba(183, 110, 80, .3);
       border-radius: 999px;
-      margin-bottom: 14px;
+
+      background: rgba(183, 110, 80, .1);
+
+      color: #d5a187;
+
+      font-size: .70rem;
+      font-weight: 700;
+
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+
+      border-radius: 50%;
+
+      background: var(--green);
     }
 
     .hero h1 {
-      margin: 0 0 12px;
-      font-size: clamp(1.9rem, 3.4vw, 2.65rem);
-      letter-spacing: -0.03em;
-      line-height: 1.14;
+      max-width: 760px;
+
+      margin: 0 auto 17px;
+
+      font-size: clamp(2.25rem, 5.4vw, 3.65rem);
+      line-height: 1.13;
+
+      font-weight: 800;
+      letter-spacing: -.065em;
+    }
+
+    .hero h1 span {
+      color: #c58a6c;
     }
 
     .hero p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 1.02rem;
+      max-width: 650px;
+
+      margin: 0 auto;
+
+      color: var(--text-secondary);
+
+      font-size: .96rem;
+      line-height: 1.9;
     }
 
+    .hero-meta {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      gap: 20px;
+      flex-wrap: wrap;
+
+      margin-top: 22px;
+
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mini-check {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    /* =====================================
+       8. REPOSITORY SEARCH
+    ===================================== */
+
     .search-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
-      margin-bottom: 24px;
+      position: relative;
+
+      overflow: hidden;
+
+      margin-bottom: 22px;
+      padding: 24px;
+
+      border: 1px solid #50443a;
+      border-radius: 15px;
+
+      background: #302b26;
+
+      box-shadow: var(--shadow);
+    }
+
+    .search-card::before {
+      position: absolute;
+
+      top: 0;
+      left: 30px;
+      right: 30px;
+
+      height: 1px;
+
+      background: #b76e50;
+
+      opacity: .65;
+
+      content: "";
+    }
+
+    .search-heading {
+      margin: 0 0 7px;
+
+      font-size: .96rem;
+      font-weight: 700;
+    }
+
+    .search-description {
+      margin: 0 0 19px;
+
+      color: var(--muted);
+
+      font-size: .8rem;
     }
 
     .search-form {
       display: flex;
-      gap: 10px;
+      align-items: stretch;
+
+      gap: 11px;
       flex-wrap: wrap;
     }
 
     .input-wrap {
-      flex: 1 1 340px;
+      position: relative;
+
+      flex: 1 1 300px;
+
+      min-width: 0;
+    }
+
+    .input-icon {
+      position: absolute;
+
+      top: 50%;
+      left: 16px;
+
+      color: #c58a6c;
+
+      font-size: 1rem;
+
+      transform: translateY(-50%);
+
+      pointer-events: none;
     }
 
     input[type="text"] {
       width: 100%;
-      padding: 13px 16px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text);
-      font-size: 0.95rem;
+      min-height: 51px;
+
+      padding: 13px 15px 13px 43px;
+
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+      border: 1px solid #50443a;
+      border-radius: 9px;
+
+      background: #24221f;
+
+      color: var(--text);
+
+      font-size: .87rem;
+
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    input[type="text"]::placeholder {
+      color: #958a7c;
+    }
+
+    input[type="text"]:hover {
+      border-color: #79604c;
     }
 
     input[type="text"]:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
+
+      box-shadow: 0 0 0 3px rgba(183, 110, 80, .13);
     }
+
+    /* =====================================
+       9. BUTTONS
+    ===================================== */
 
     .btn-primary {
-      padding: 13px 22px;
+      position: relative;
+
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      gap: 9px;
+
+      min-height: 51px;
+
+      padding: 12px 22px;
+
+      border: 1px solid #c18465;
       border-radius: 9px;
-      border: none;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.94rem;
+
+      background: #b76e50;
+
+      color: #fff8f0;
+
+      font-size: .85rem;
+      font-weight: 700;
+
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+
+      box-shadow: none;
+
+      transition:
+        transform .18s ease,
+        background .18s ease,
+        box-shadow .18s ease;
     }
 
-    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
-    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+
+      background: #c17b5c;
+
+      box-shadow: 0 5px 15px rgba(183, 110, 80, .17);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
 
     .btn-secondary {
-      padding: 7px 12px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text);
-      font-size: 0.8rem;
-      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      gap: 7px;
+
+      padding: 8px 12px;
+
+      border: 1px solid #55483d;
+      border-radius: 8px;
+
+      background: #39322c;
+
+      color: #d3c6b5;
+
+      font-size: .76rem;
+      font-weight: 600;
+
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+
+      transition: all .18s ease;
     }
 
     .btn-secondary:hover {
-      background: var(--surface-hover);
-      border-color: #35496d;
+      border-color: #a8755d;
+
+      background: #453b33;
+
+      color: #fff;
     }
 
+    /* =====================================
+       10. EXAMPLE REPOSITORIES
+    ===================================== */
+
     .examples {
-      margin-top: 12px;
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
+
       gap: 8px;
-      font-size: 0.84rem;
+      flex-wrap: wrap;
+
+      margin-top: 17px;
+
       color: var(--muted);
+      font-size: .76rem;
+    }
+
+    .example-label {
+      margin-right: 2px;
     }
 
     .chip {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
+      padding: 5px 10px;
+
+      border: 1px solid #50443a;
+      border-radius: 6px;
+
+      background: #292520;
+
+      color: #c8b9a6;
+
+      font-family: "DM Mono", monospace;
+      font-size: .69rem;
+
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
+
+      transition: .18s ease;
     }
 
     .chip:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      background: #41332b;
+      border-color: #b76e50;
+      color: #e4b49a;
     }
 
+    /* =====================================
+       11. STATUS MESSAGES
+    ===================================== */
+
     .status-banner {
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      margin-top: 15px;
+
+      padding: 12px 15px;
+
+      border-radius: 9px;
+
+      font-size: .81rem;
     }
 
     .status-loading {
-      background: var(--accent-soft);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #93c5fd;
+      border: 1px solid rgba(183, 110, 80, .35);
+
+      background: rgba(183, 110, 80, .10);
+
+      color: #d9a58b;
     }
 
     .status-error {
+      border: 1px solid rgba(196, 125, 109, .3);
+
       background: var(--red-soft);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+
+      color: #e1a092;
     }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================
+       12. FEATURE CARDS
+    ===================================== */
 
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
 
-    @media (max-width: 780px) {
-      .features-grid { grid-template-columns: 1fr; }
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      gap: 14px;
+
+      margin-bottom: 30px;
     }
 
     .feature-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      position: relative;
+
+      overflow: hidden;
+
+      padding: 19px;
+
+      border: 1px solid #494038;
       border-radius: var(--radius);
-      padding: 18px;
+
+      background: #302b26;
+
+      transition:
+        transform .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+
+      border-color: #82634f;
+
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .12);
+    }
+
+    .feature-icon {
+      display: grid;
+      place-items: center;
+
+      width: 36px;
+      height: 36px;
+
+      margin-bottom: 15px;
+
+      border: 1px solid #70503f;
+      border-radius: 9px;
+
+      background: #44352d;
+
+      color: #d5a187;
+
+      font-size: 1rem;
+    }
+
+    .feature-card:nth-child(2) .feature-icon {
+      border-color: #626d52;
+      background: #373c32;
+      color: #b0b99b;
+    }
+
+    .feature-card:nth-child(3) .feature-icon {
+      border-color: #705644;
+      background: #44372e;
+      color: #d4ae83;
     }
 
     .feature-card h3 {
       margin: 0 0 6px;
-      font-size: 0.95rem;
-      font-weight: 600;
+
+      font-size: .86rem;
+      font-weight: 700;
     }
 
     .feature-card p {
       margin: 0;
-      font-size: 0.86rem;
+
       color: var(--muted);
+
+      font-size: .76rem;
+      line-height: 1.75;
     }
 
-    .card {
-      background: var(--surface);
+    /* =====================================
+       13. RESULTS SECTION
+    ===================================== */
+
+    #results {
+      animation: fadeUp .4s ease both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .results-heading {
+      margin: 42px 0 17px;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      gap: 15px;
+    }
+
+    .section-kicker {
+      display: block;
+
+      margin-bottom: 4px;
+
+      color: #c58a6c;
+
+      font-family: "DM Mono", monospace;
+      font-size: .66rem;
+
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .results-title {
+      margin: 0;
+
+      font-size: 1.3rem;
+      font-weight: 750;
+
+      letter-spacing: -.04em;
+    }
+
+    .results-label {
+      padding: 6px 10px;
+
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 7px;
+
+      background: var(--surface);
+
+      color: var(--text-secondary);
+
+      font-family: "DM Mono", monospace;
+      font-size: .68rem;
+    }
+
+    /* =====================================
+       14. COMMON CARDS
+    ===================================== */
+
+    .card {
+      margin-bottom: 17px;
+
       padding: 22px;
-      margin-bottom: 20px;
+
+      border: 1px solid #494038;
+      border-radius: var(--radius);
+
+      background: #302b26;
+
+      box-shadow: none;
     }
 
     .card-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+
       gap: 12px;
-      margin-bottom: 16px;
       flex-wrap: wrap;
+
+      margin-bottom: 18px;
     }
 
     .card-title {
+      display: flex;
+      align-items: center;
+
+      gap: 9px;
+
       margin: 0;
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
+
+      font-size: .88rem;
+      font-weight: 700;
     }
+
+    .card-title::before {
+      display: block;
+
+      width: 3px;
+      height: 16px;
+
+      border-radius: 5px;
+
+      background: #b76e50;
+
+      content: "";
+    }
+
+    /* =====================================
+       15. OVERALL SCORE
+    ===================================== */
 
     .overview-card {
       display: grid;
-      grid-template-columns: 150px 1fr;
-      gap: 24px;
-      align-items: center;
-    }
 
-    @media (max-width: 680px) {
-      .overview-card { grid-template-columns: 1fr; text-align: center; }
-      .gauge-wrap { margin: 0 auto; }
-      .pill-group { justify-content: center; }
+      grid-template-columns: 165px minmax(0, 1fr);
+
+      gap: 27px;
+
+      align-items: center;
+
+      padding: 29px;
+
+      background: #393129;
+
+      border-color: #675142;
     }
 
     .gauge-wrap {
       position: relative;
-      width: 136px;
-      height: 136px;
+
+      width: 150px;
+      height: 150px;
+
+      margin: auto;
     }
 
     .gauge-svg {
-      width: 136px;
-      height: 136px;
+      width: 150px;
+      height: 150px;
+
+      overflow: visible;
+
       transform: rotate(-90deg);
     }
 
     .gauge-track {
       fill: none;
-      stroke: var(--bg-elevated);
-      stroke-width: 10;
+
+      stroke: #51463b;
+
+      stroke-width: 9;
     }
 
     .gauge-fill {
       fill: none;
+
       stroke: var(--accent);
-      stroke-width: 10;
+
+      stroke-width: 9;
+
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+
+      transition:
+        stroke-dashoffset .9s cubic-bezier(.2, .8, .2, 1),
+        stroke .35s ease;
     }
 
     .gauge-center {
       position: absolute;
       inset: 0;
+
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -374,574 +922,1857 @@
     }
 
     .gauge-num {
-      font-size: 1.9rem;
+      color: var(--text);
+
+      font-size: 2.25rem;
       font-weight: 800;
+
+      letter-spacing: -.07em;
       line-height: 1;
     }
 
     .gauge-sub {
-      font-size: 0.75rem;
+      margin-top: 7px;
+
       color: var(--muted);
-      margin-top: 4px;
+
+      font-family: "DM Mono", monospace;
+      font-size: .65rem;
     }
+
+    /* =====================================
+       16. RATING BADGES
+    ===================================== */
 
     .rating-badge {
-      display: inline-block;
-      font-size: 0.74rem;
+      display: inline-flex;
+      align-items: center;
+
+      gap: 6px;
+
+      margin-bottom: 11px;
+      padding: 5px 10px;
+
+      border: 1px solid;
+      border-radius: 6px;
+
+      font-family: "DM Mono", monospace;
+
+      font-size: .66rem;
       font-weight: 700;
-      letter-spacing: 0.05em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
+
+      letter-spacing: .07em;
     }
 
-    .badge-green { background: var(--green-soft); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
-    .badge-cyan { background: var(--accent-soft); color: #7dd3fc; border: 1px solid rgba(59, 130, 246, 0.35); }
-    .badge-yellow { background: var(--yellow-soft); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
-    .badge-red { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-green {
+      border-color: rgba(154, 163, 134, .35);
+
+      background: var(--green-soft);
+
+      color: #bac4a5;
+    }
+
+    .badge-cyan {
+      border-color: rgba(163, 170, 160, .35);
+
+      background: rgba(163, 170, 160, .12);
+
+      color: #c0c6bd;
+    }
+
+    .badge-yellow {
+      border-color: rgba(210, 173, 117, .35);
+
+      background: var(--yellow-soft);
+
+      color: #e2bd89;
+    }
+
+    .badge-red {
+      border-color: rgba(196, 125, 109, .35);
+
+      background: var(--red-soft);
+
+      color: #e1a092;
+    }
 
     .role-heading {
-      margin: 0 0 6px;
-      font-size: 1.35rem;
-      font-weight: 700;
+      margin: 0 0 7px;
+
+      font-size: 1.45rem;
+      font-weight: 750;
+
+      letter-spacing: -.045em;
     }
 
     .role-reason {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 0.92rem;
+      margin: 0 0 16px;
+
+      color: var(--text-secondary);
+
+      font-size: .82rem;
+      line-height: 1.75;
     }
+
+    /* =====================================
+       17. META PILLS
+    ===================================== */
 
     .pill-group {
       display: flex;
+      align-items: center;
+
       flex-wrap: wrap;
       gap: 8px;
     }
 
     .meta-pill {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      padding: 6px 10px;
+
+      border: 1px solid #51463b;
+      border-radius: 7px;
+
+      background: #292520;
+
+      color: var(--text-secondary);
+
+      font-size: .72rem;
     }
 
-    .meta-pill strong { color: var(--text); font-weight: 600; }
+    .meta-pill strong {
+      margin-right: 4px;
+
+      color: #d5a187;
+
+      font-weight: 700;
+    }
+
+    /* =====================================
+       18. TWO-COLUMN GRID
+    ===================================== */
 
     .grid-2 {
       display: grid;
+
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
+
+      gap: 17px;
     }
 
-    @media (max-width: 780px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    .grid-2>.card {
+      min-width: 0;
     }
 
-    .bar-row { margin-bottom: 14px; }
-    .bar-row:last-child { margin-bottom: 0; }
+    /* =====================================
+       19. PROGRESS BARS
+    ===================================== */
+
+    .bar-row {
+      margin-bottom: 19px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
 
     .bar-head {
       display: flex;
       justify-content: space-between;
-      font-size: 0.88rem;
-      margin-bottom: 6px;
+      align-items: center;
+
+      gap: 10px;
+
+      margin-bottom: 9px;
+
+      color: var(--text-secondary);
+
+      font-size: .78rem;
     }
 
-    .bar-score { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+    .bar-score {
+      color: var(--text);
+
+      font-family: "DM Mono", monospace;
+      font-size: .73rem;
+      font-weight: 500;
+
+      font-variant-numeric: tabular-nums;
+    }
 
     .bar-track {
-      height: 8px;
-      background: var(--bg-elevated);
-      border-radius: 999px;
+      height: 7px;
+
       overflow: hidden;
+
+      border-radius: 999px;
+
+      background: #51463b;
     }
 
     .bar-fill {
       height: 100%;
+
       border-radius: 999px;
-      transition: width 0.45s ease;
+
+      transition: width .8s cubic-bezier(.2, .8, .2, 1);
     }
 
+    /* =====================================
+       20. RECOMMENDATIONS AND LISTS
+    ===================================== */
+
     .list-clean {
-      list-style: none;
-      margin: 0;
-      padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+
+      gap: 9px;
+
+      margin: 0;
+      padding: 0;
+
+      list-style: none;
     }
 
     .list-item {
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      font-size: 0.9rem;
       display: flex;
       align-items: flex-start;
+
       gap: 10px;
+
+      min-width: 0;
+
+      padding: 12px 13px;
+
+      border: 1px solid #494038;
+      border-radius: 9px;
+
+      background: #292520;
+
+      color: #c9beaf;
+
+      font-size: .78rem;
+      line-height: 1.65;
+
+      overflow-wrap: anywhere;
+
+      transition:
+        border-color .2s,
+        background .2s;
+    }
+
+    .list-item:hover {
+      border-color: #79604c;
+      background: #39312a;
+    }
+
+    .tag-pts,
+    .tag-ok {
+      flex: 0 0 auto;
+
+      margin-top: 1px;
+      padding: 3px 7px;
+
+      border: 1px solid;
+      border-radius: 5px;
+
+      font-family: "DM Mono", monospace;
+      font-size: .63rem;
+      font-weight: 700;
+
+      white-space: nowrap;
     }
 
     .tag-pts {
-      flex: 0 0 auto;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 5px;
+      border-color: rgba(210, 173, 117, .3);
+
       background: var(--yellow-soft);
-      color: #fde047;
-      border: 1px solid rgba(234, 179, 8, 0.3);
-      font-variant-numeric: tabular-nums;
+
+      color: #e2bd89;
     }
 
     .tag-ok {
-      flex: 0 0 auto;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 5px;
+      border-color: rgba(154, 163, 134, .3);
+
       background: var(--green-soft);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.3);
+
+      color: #bac4a5;
+    }
+
+    /* =====================================
+       21. RESUME BULLETS
+    ===================================== */
+
+    #bullets .list-item {
+      padding: 13px 15px;
+
+      border-left: 3px solid #b76e50;
+
+      background: #292520;
+    }
+
+    /* =====================================
+       22. COMMUNITY ACTIVITY
+    ===================================== */
+
+    #activity {
+      margin-top: 30px;
+
+      scroll-margin-top: 95px;
     }
 
     .activity-stats {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      display: grid;
+
+      grid-template-columns: repeat(2, minmax(0, 170px));
+
+      gap: 11px;
+
+      margin-bottom: 17px;
     }
 
     .stat-box {
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
+      padding: 14px 15px;
+
+      border: 1px solid #494038;
+      border-radius: 10px;
+
+      background: #292520;
     }
 
-    .stat-num { font-size: 1.25rem; font-weight: 700; }
-    .stat-lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-num {
+      margin-bottom: 3px;
+
+      font-family: "DM Mono", monospace;
+
+      font-size: 1.6rem;
+      font-weight: 500;
+
+      letter-spacing: -.06em;
+    }
+
+    .stat-box:first-child .stat-num {
+      color: #d49a7d;
+    }
+
+    .stat-box:last-child .stat-num {
+      color: #aab394;
+    }
+
+    .stat-lbl {
+      color: var(--muted);
+
+      font-size: .63rem;
+      font-weight: 600;
+
+      letter-spacing: .085em;
+      text-transform: uppercase;
+    }
 
     .scan-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+
       gap: 12px;
       flex-wrap: wrap;
+
       width: 100%;
     }
 
     .scan-target {
-      color: #93c5fd;
-      cursor: pointer;
-      font-weight: 500;
-      text-decoration: none;
-      background: none;
-      border: none;
       padding: 0;
-      font-size: 0.88rem;
+
+      border: none;
+      background: none;
+
+      color: #d49a7d;
+
+      font-family: "DM Mono", monospace;
+
+      font-size: .78rem;
+      font-weight: 500;
+
       text-align: left;
+
+      cursor: pointer;
+
+      overflow-wrap: anywhere;
     }
 
-    .scan-target:hover { text-decoration: underline; }
+    .scan-target:hover {
+      color: #e8b99e;
+      text-decoration: underline;
+    }
 
     .scan-meta {
-      font-size: 0.8rem;
+      margin-top: 4px;
+
       color: var(--muted);
+
+      font-size: .68rem;
     }
 
+    /* =====================================
+       23. CREATOR SECTION
+    ===================================== */
+
     .creator-card {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(6, 182, 212, 0.08));
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      border-radius: var(--radius);
-      padding: 22px;
+      position: relative;
+
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+
+      gap: 25px;
       flex-wrap: wrap;
-      margin-top: 28px;
+
+      overflow: hidden;
+
+      margin-top: 30px;
+      padding: 25px;
+
+      border: 1px solid #655044;
+      border-radius: 15px;
+
+      background: #332d28;
+    }
+
+    .creator-info {
+      position: relative;
+      z-index: 1;
+
+      flex: 1 1 400px;
     }
 
     .creator-info h3 {
-      margin: 0 0 4px;
-      font-size: 1.08rem;
+      margin: 0 0 8px;
+
+      color: #f2ede5;
+
+      font-size: 1.04rem;
+      font-weight: 750;
+
+      letter-spacing: -.025em;
     }
 
     .creator-info p {
+      max-width: 600px;
+
       margin: 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-      max-width: 620px;
+
+      color: var(--text-secondary);
+
+      font-size: .79rem;
+      line-height: 1.8;
     }
 
     .creator-links {
+      position: relative;
+      z-index: 1;
+
       display: flex;
-      gap: 10px;
+
+      gap: 9px;
       flex-wrap: wrap;
     }
 
-    .hidden { display: none; }
+    .creator-links .btn-primary,
+    .creator-links .btn-secondary {
+      min-height: 40px;
+
+      padding: 9px 14px;
+
+      font-size: .75rem;
+
+      text-decoration: none;
+
+      white-space: nowrap;
+    }
+
+    /* =====================================
+       24. FOOTER
+    ===================================== */
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      gap: 12px;
+      flex-wrap: wrap;
+
+      margin-top: 28px;
+      padding-top: 20px;
+
+      border-top: 1px solid #494038;
+
+      color: var(--muted);
+
+      font-size: .7rem;
+    }
+
+    .footer-brand {
+      color: #c58a6c;
+      font-weight: 700;
+    }
+
+    /* =====================================
+       25. RESPONSIVE DESIGN
+    ===================================== */
+
+    @media (max-width: 850px) {
+
+      .container {
+        width: min(100% - 36px, 1100px);
+        padding-top: 46px;
+      }
+
+      .topbar-inner {
+        padding: 12px 19px;
+      }
+
+      .nav-actions {
+        gap: 14px;
+      }
+
+      .overview-card {
+        grid-template-columns: 135px minmax(0, 1fr);
+        gap: 20px;
+      }
+
+      .gauge-wrap,
+      .gauge-svg {
+        width: 130px;
+        height: 130px;
+      }
+
+      .features-grid {
+        gap: 11px;
+      }
+
+      .feature-card {
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 680px) {
+
+      .topbar-inner {
+        min-height: 64px;
+      }
+
+      .nav-actions {
+        gap: 10px;
+      }
+
+      .nav-link {
+        font-size: .74rem;
+      }
+
+      .nav-cta {
+        padding: 7px 9px;
+        font-size: .7rem;
+      }
+
+      .version-pill {
+        display: none;
+      }
+
+      .container {
+        width: min(100% - 30px, 1100px);
+
+        padding-top: 38px;
+        padding-bottom: 50px;
+      }
+
+      .hero {
+        margin-bottom: 27px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2rem, 8vw, 2.8rem);
+      }
+
+      .hero p {
+        font-size: .85rem;
+      }
+
+      .hero-meta {
+        gap: 10px 16px;
+      }
+
+      .search-card {
+        padding: 18px;
+        box-shadow: none;
+      }
+
+      .search-form {
+        flex-direction: column;
+      }
+
+      .input-wrap {
+        flex-basis: auto;
+        width: 100%;
+      }
+
+      .search-form .btn-primary {
+        width: 100%;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .feature-card {
+        display: grid;
+
+        grid-template-columns: 38px minmax(0, 1fr);
+
+        column-gap: 13px;
+
+        align-items: start;
+
+        padding: 14px;
+      }
+
+      .feature-icon {
+        grid-row: span 2;
+        margin-bottom: 0;
+      }
+
+      .feature-card h3 {
+        margin-top: 1px;
+      }
+
+      .feature-card p {
+        grid-column: 2;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .overview-card {
+        grid-template-columns: 1fr;
+
+        gap: 19px;
+
+        padding: 22px 18px;
+
+        text-align: center;
+      }
+
+      .gauge-wrap,
+      .gauge-svg {
+        width: 145px;
+        height: 145px;
+      }
+
+      .pill-group {
+        justify-content: center;
+      }
+
+      .role-heading {
+        font-size: 1.28rem;
+      }
+
+      .activity-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .creator-card {
+        padding: 20px;
+      }
+
+      .creator-links {
+        width: 100%;
+      }
+
+      .creator-links .btn-primary,
+      .creator-links .btn-secondary {
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 400px) {
+
+      .topbar-inner {
+        padding-left: 13px;
+        padding-right: 13px;
+      }
+
+      .brand {
+        gap: 7px;
+        font-size: .9rem;
+      }
+
+      .brand-logo {
+        width: 33px;
+        height: 33px;
+      }
+
+      .nav-actions {
+        gap: 9px;
+      }
+
+      .nav-actions .nav-link:first-child {
+        display: none;
+      }
+
+      .container {
+        width: calc(100% - 24px);
+      }
+
+      .hero-meta {
+        font-size: .68rem;
+      }
+
+      .examples {
+        align-items: flex-start;
+      }
+
+      .examples .chip {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
+
 <body>
+
+  <!-- =====================================
+       NAVIGATION
+  ====================================== -->
+
   <nav class="topbar">
+
     <div class="topbar-inner">
+
       <div class="brand">
-        <span class="brand-mark">CX</span>
-        <span>CloudDeployX</span>
+
+        <a href="#" class="brand-logo" aria-label="CloudDeployX Home">
+
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+            <rect width="44" height="44" rx="10" fill="#B76E50" />
+
+            <path
+              d="M11 25.5H9.8C7.7 25.5 6 23.8 6 21.7C6 19.6 7.7 18 9.8 18C10.7 14 13.8 11.5 17.7 11.5C21.2 11.5 24.1 13.5 25.1 16.6"
+              stroke="#F7F0E7" stroke-width="2.5" stroke-linecap="round" />
+
+            <path d="M16 31H35M29 25L35 31L29 37" stroke="#F7F0E7" stroke-width="2.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+
+          </svg>
+
+        </a>
+
+        <span class="brand-name">
+          CloudDeploy<span class="brand-x">X</span>
+        </span>
+
         <span class="version-pill">v1.0.0</span>
+
       </div>
+
       <div class="nav-actions">
-        <a class="nav-link" href="#activity">Live Activity</a>
-        <a class="nav-link" href="https://github.com/Attrivishal/CloudDeployX" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
-        <a class="nav-cta" href="https://github.com/Attrivishal" target="_blank" rel="noopener noreferrer">Built by @Attrivishal</a>
+
+        <a class="nav-link" href="#activity">
+          Live Activity
+        </a>
+
+        <a class="nav-link" href="https://github.com/Attrivishal/CloudDeployX" target="_blank"
+          rel="noopener noreferrer">
+          GitHub Repo ↗
+        </a>
+
+        <a class="nav-cta" href="https://github.com/Attrivishal" target="_blank" rel="noopener noreferrer">
+          Built by @Attrivishal
+        </a>
+
       </div>
+
     </div>
+
   </nav>
 
   <main class="container">
+
+    <!-- =====================================
+         HERO
+    ====================================== -->
+
     <section class="hero">
-      <span class="hero-eyebrow">Open-Source DevOps &amp; Cloud Portfolio Auditor</span>
-      <h1>Is Your GitHub Repo Ready for DevOps &amp; Cloud Roles?</h1>
-      <p>Paste any public GitHub repository to audit CI/CD security, Docker hardening, IaC, Observability, and Hygiene—and get an instant readiness score plus resume bullets.</p>
+
+      <span class="hero-eyebrow">
+
+        <span class="eyebrow-dot"></span>
+
+        Open-Source DevOps & Cloud Portfolio Auditor
+
+      </span>
+
+      <h1>
+        Is Your GitHub Repo Ready for
+        <span>DevOps & Cloud Roles?</span>
+      </h1>
+
+      <p>
+        Your repository tells a story about your engineering skills.
+        Scan any public GitHub repository to evaluate CI/CD security,
+        Docker hardening, Infrastructure as Code, observability, and
+        engineering hygiene.
+      </p>
+
+      <div class="hero-meta">
+
+        <span class="hero-meta-item">
+          <span class="mini-check">✓</span>
+          Repository-level analysis
+        </span>
+
+        <span class="hero-meta-item">
+          <span class="mini-check">✓</span>
+          Role-fit assessment
+        </span>
+
+        <span class="hero-meta-item">
+          <span class="mini-check">✓</span>
+          Actionable recommendations
+        </span>
+
+      </div>
+
     </section>
+
+    <!-- =====================================
+         REPOSITORY SCANNER
+    ====================================== -->
 
     <section class="search-card">
+
+      <h2 class="search-heading">
+        Analyze a GitHub Repository
+      </h2>
+
+      <p class="search-description">
+        Enter a public repository URL or owner/repository name
+        to start your assessment.
+      </p>
+
       <form id="scanForm" class="search-form">
+
         <div class="input-wrap">
+
+          <span class="input-icon">⌘</span>
+
           <input id="targetInput" type="text" placeholder="https://github.com/owner/repo or owner/repo" required />
+
         </div>
-        <button id="scanBtn" class="btn-primary" type="submit">Scan Repository</button>
+
+        <button id="scanBtn" class="btn-primary" type="submit">
+
+          <span>⌕</span>
+
+          Scan Repository
+
+          <span>→</span>
+
+        </button>
+
       </form>
+
       <div class="examples">
-        <span>Try an example:</span>
-        <button type="button" class="chip" data-repo="Attrivishal/CloudDeployX">Attrivishal/CloudDeployX</button>
-        <button type="button" class="chip" data-repo="Attrivishal/server-health-check">Attrivishal/server-health-check</button>
+
+        <span class="example-label">
+          Try an example:
+        </span>
+
+        <button type="button" class="chip" data-repo="Attrivishal/CloudDeployX">
+          Attrivishal/CloudDeployX
+        </button>
+
+        <button type="button" class="chip" data-repo="Attrivishal/server-health-check">
+          Attrivishal/server-health-check
+        </button>
+
       </div>
-      <div id="loadingBox" class="status-banner status-loading hidden">Cloning repository and running static-analysis checks...</div>
+
+      <div id="loadingBox" class="status-banner status-loading hidden">
+        ◌ &nbsp; Cloning repository and running static-analysis checks...
+      </div>
+
       <div id="errorBox" class="status-banner status-error hidden"></div>
+
     </section>
+
+    <!-- =====================================
+         FEATURE HIGHLIGHTS
+    ====================================== -->
 
     <section class="features-grid">
+
       <div class="feature-card">
+
+        <div class="feature-icon">⌕</div>
+
         <h3>5-Pillar Static Analysis</h3>
-        <p>Inspects real files—workflows, Dockerfiles, Terraform/K8s, health/metrics endpoints, tests, and leaked secrets.</p>
+
+        <p>
+          Inspects real files—workflows, Dockerfiles, Terraform/K8s,
+          health and metrics endpoints, tests, and leaked secrets.
+        </p>
+
       </div>
+
       <div class="feature-card">
+
+        <div class="feature-icon">◈</div>
+
         <h3>Honest Role-Fit Scoring</h3>
-        <p>Scores alignment for DevOps, Cloud/IaC, SRE, and DevSecOps roles without inflating non-cloud repos.</p>
+
+        <p>
+          Scores alignment for DevOps, Cloud/IaC, SRE, and DevSecOps
+          roles without inflating non-cloud repositories.
+        </p>
+
       </div>
+
       <div class="feature-card">
-        <h3>CI Action &amp; Resume Ready</h3>
-        <p>Use as a Reusable GitHub Action in PRs or copy generated resume bullets directly into your CV.</p>
+
+        <div class="feature-icon">↗</div>
+
+        <h3>CI Action & Resume Ready</h3>
+
+        <p>
+          Use as a reusable GitHub Action in PRs or copy generated
+          resume bullets directly into your CV.
+        </p>
+
       </div>
+
     </section>
+
+    <!-- =====================================
+         SCAN RESULTS
+    ====================================== -->
 
     <section id="results" class="hidden">
-      <div class="card overview-card">
-        <div class="gauge-wrap">
-          <svg class="gauge-svg" viewBox="0 0 120 120">
-            <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
-            <circle id="gaugeCircle" class="gauge-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
-          </svg>
-          <div class="gauge-center">
-            <span id="overallNum" class="gauge-num">0</span>
-            <span class="gauge-sub">out of 100</span>
-          </div>
-        </div>
+
+      <div class="results-heading">
+
         <div>
-          <span id="ratingBadge" class="rating-badge badge-cyan">EVALUATING</span>
-          <h2 id="bestRole" class="role-heading">-</h2>
-          <p id="roleReason" class="role-reason">-</p>
+
+          <span class="section-kicker">
+            Analysis completed
+          </span>
+
+          <h2 class="results-title">
+            Repository Assessment
+          </h2>
+
+        </div>
+
+        <span class="results-label">
+          SCAN REPORT / 01
+        </span>
+
+      </div>
+
+      <!-- OVERALL SCORE -->
+
+      <div class="card overview-card">
+
+        <div class="gauge-wrap">
+
+          <svg class="gauge-svg" viewBox="0 0 120 120">
+
+            <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+
+            <circle id="gaugeCircle" class="gauge-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16"
+              stroke-dashoffset="314.16"></circle>
+
+          </svg>
+
+          <div class="gauge-center">
+
+            <span id="overallNum" class="gauge-num">
+              0
+            </span>
+
+            <span class="gauge-sub">
+              OUT OF 100
+            </span>
+
+          </div>
+
+        </div>
+
+        <div>
+
+          <span id="ratingBadge" class="rating-badge badge-cyan">
+            EVALUATING
+          </span>
+
+          <h2 id="bestRole" class="role-heading">
+            -
+          </h2>
+
+          <p id="roleReason" class="role-reason">
+            -
+          </p>
+
           <div id="metaPills" class="pill-group"></div>
+
         </div>
+
       </div>
 
+      <!-- PILLARS AND ROLE FIT -->
+
       <div class="grid-2">
+
         <div class="card">
+
           <div class="card-header">
-            <h3 class="card-title">Pillar Breakdown</h3>
+
+            <h3 class="card-title">
+              Pillar Breakdown
+            </h3>
+
           </div>
+
           <div id="pillars"></div>
+
         </div>
 
         <div class="card">
+
           <div class="card-header">
-            <h3 class="card-title">Role-Fit Scores</h3>
+
+            <h3 class="card-title">
+              Role-Fit Scores
+            </h3>
+
           </div>
+
           <div id="roles"></div>
+
         </div>
+
       </div>
+
+      <!-- RECOMMENDATIONS AND STRENGTHS -->
 
       <div class="grid-2">
+
         <div class="card">
+
           <div class="card-header">
-            <h3 class="card-title">Top Recommendations</h3>
+
+            <h3 class="card-title">
+              Top Recommendations
+            </h3>
+
           </div>
+
           <ul id="recommendations" class="list-clean"></ul>
+
         </div>
 
         <div class="card">
+
           <div class="card-header">
-            <h3 class="card-title">Detected Strengths</h3>
+
+            <h3 class="card-title">
+              Detected Strengths
+            </h3>
+
           </div>
+
           <ul id="strengths" class="list-clean"></ul>
+
         </div>
+
       </div>
+
+      <!-- RESUME BULLETS -->
 
       <div class="card">
+
         <div class="card-header">
-          <h3 class="card-title">Suggested Resume Bullets</h3>
+
+          <h3 class="card-title">
+            Suggested Resume Bullets
+          </h3>
+
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="copyBulletsBtn" type="button" class="btn-secondary">Copy Bullets</button>
-            <button id="copyReportBtn" type="button" class="btn-secondary">Copy Markdown Report</button>
+
+            <button id="copyBulletsBtn" type="button" class="btn-secondary">
+              ▣ &nbsp; Copy Bullets
+            </button>
+
+            <button id="copyReportBtn" type="button" class="btn-secondary">
+              ↗ &nbsp; Copy Markdown Report
+            </button>
+
           </div>
+
         </div>
+
         <ul id="bullets" class="list-clean"></ul>
+
       </div>
+
     </section>
+
+    <!-- =====================================
+         COMMUNITY ACTIVITY
+    ====================================== -->
 
     <section id="activity" class="card">
+
       <div class="card-header">
-        <h3 class="card-title">Community Scan Activity</h3>
-        <button id="refreshStatsBtn" type="button" class="btn-secondary">Refresh</button>
+
+        <div>
+
+          <span class="section-kicker">
+            Community overview
+          </span>
+
+          <h3 class="card-title">
+            Community Scan Activity
+          </h3>
+
+        </div>
+
+        <button id="refreshStatsBtn" type="button" class="btn-secondary">
+          ↻ &nbsp; Refresh
+        </button>
+
       </div>
+
       <div class="activity-stats">
+
         <div class="stat-box">
-          <div id="statTotalScans" class="stat-num">0</div>
-          <div class="stat-lbl">Total Scans</div>
+
+          <div id="statTotalScans" class="stat-num">
+            0
+          </div>
+
+          <div class="stat-lbl">
+            Total Scans
+          </div>
+
         </div>
+
         <div class="stat-box">
-          <div id="statUniqueRepos" class="stat-num">0</div>
-          <div class="stat-lbl">Recent Unique Repos</div>
+
+          <div id="statUniqueRepos" class="stat-num">
+            0
+          </div>
+
+          <div class="stat-lbl">
+            Recent Unique Repos
+          </div>
+
         </div>
+
       </div>
+
       <ul id="recentScansList" class="list-clean">
-        <li class="list-item"><span class="scan-meta">No scans recorded yet. Run a scan above to appear here.</span></li>
+
+        <li class="list-item">
+
+          <span class="scan-meta">
+            No scans recorded yet. Run a scan above to appear here.
+          </span>
+
+        </li>
+
       </ul>
+
     </section>
+
+    <!-- =====================================
+         CREATOR SECTION
+    ====================================== -->
 
     <section class="creator-card">
+
       <div class="creator-info">
-        <h3>Built by Vishal Attri (@Attrivishal) — DevOps &amp; Cloud Engineer</h3>
-        <p>I build practical CI/CD automation, containerized microservices, Infrastructure as Code, and observability tooling. Open to DevOps, Cloud, SRE, and Platform Engineering roles.</p>
+
+        <span class="section-kicker">
+          Independent project
+        </span>
+
+        <h3>
+          Built by Vishal Attri (@Attrivishal)
+        </h3>
+
+        <p>
+          I build practical CI/CD automation, containerized microservices,
+          Infrastructure as Code, and observability tooling. Open to
+          DevOps, Cloud, SRE, and Platform Engineering roles.
+        </p>
+
       </div>
+
       <div class="creator-links">
-        <a class="btn-primary" style="text-decoration:none;" href="https://github.com/Attrivishal" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
-        <a class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;" href="https://github.com/Attrivishal/CloudDeployX" target="_blank" rel="noopener noreferrer">Star CloudDeployX</a>
+
+        <a class="btn-primary" href="https://github.com/Attrivishal" target="_blank" rel="noopener noreferrer">
+          GitHub Profile ↗
+        </a>
+
+        <a class="btn-secondary" href="https://github.com/Attrivishal/CloudDeployX" target="_blank"
+          rel="noopener noreferrer">
+          Star CloudDeployX ☆
+        </a>
+
       </div>
+
     </section>
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer class="footer">
+
+      <span class="footer-brand">
+        CloudDeploy<span class="brand-x">X</span>
+      </span>
+
+      <span>
+        Open-source DevOps & Cloud Portfolio Auditor
+      </span>
+
+      <span>
+        Built by @Attrivishal
+      </span>
+
+    </footer>
+
   </main>
 
+  <!-- =====================================
+       EXISTING APPLICATION JAVASCRIPT
+       LOGIC PRESERVED
+  ====================================== -->
+
   <script>
+
     const form = document.getElementById('scanForm');
     const input = document.getElementById('targetInput');
     const btn = document.getElementById('scanBtn');
     const loadingBox = document.getElementById('loadingBox');
     const errorBox = document.getElementById('errorBox');
     const results = document.getElementById('results');
-    const copyBulletsBtn = document.getElementById('copyBulletsBtn');
-    const copyReportBtn = document.getElementById('copyReportBtn');
-    const refreshStatsBtn = document.getElementById('refreshStatsBtn');
+
+    const copyBulletsBtn =
+      document.getElementById('copyBulletsBtn');
+
+    const copyReportBtn =
+      document.getElementById('copyReportBtn');
+
+    const refreshStatsBtn =
+      document.getElementById('refreshStatsBtn');
 
     let lastBullets = [];
     let lastReportData = null;
 
+    /* =====================================
+       EXAMPLE REPOSITORIES
+    ====================================== */
+
     document.querySelectorAll('[data-repo]').forEach((el) => {
+
       el.addEventListener('click', () => {
+
         input.value = el.dataset.repo;
+
         form.requestSubmit();
+
       });
+
     });
+
+    /* =====================================
+       SCORE COLOR
+    ====================================== */
 
     function colorForPercent(pct) {
-      if (pct >= 80) return '#22c55e';
-      if (pct >= 60) return '#06b6d4';
-      if (pct >= 40) return '#eab308';
-      return '#ef4444';
+
+      if (pct >= 80) return '#9aa386';
+
+      if (pct >= 60) return '#a3aaa0';
+
+      if (pct >= 40) return '#d2ad75';
+
+      return '#c47d6d';
+
     }
+
+    /* =====================================
+       RATING BADGE
+    ====================================== */
 
     function badgeClassForScore(score) {
-      if (score >= 80) return 'rating-badge badge-green';
-      if (score >= 60) return 'rating-badge badge-cyan';
-      if (score >= 40) return 'rating-badge badge-yellow';
+
+      if (score >= 80) {
+        return 'rating-badge badge-green';
+      }
+
+      if (score >= 60) {
+        return 'rating-badge badge-cyan';
+      }
+
+      if (score >= 40) {
+        return 'rating-badge badge-yellow';
+      }
+
       return 'rating-badge badge-red';
+
     }
+
+    /* =====================================
+       HTML ESCAPING
+    ====================================== */
 
     function escapeHtml(text) {
+
       const div = document.createElement('div');
+
       div.textContent = text;
+
       return div.innerHTML;
+
     }
 
-    function renderBars(container, items, valueKey, maxKey, suffix) {
+    /* =====================================
+       RENDER PROGRESS BARS
+    ====================================== */
+
+    function renderBars(
+      container,
+      items,
+      valueKey,
+      maxKey,
+      suffix
+    ) {
+
       container.innerHTML = '';
+
       for (const item of items) {
+
         const val = item[valueKey];
+
         const max = maxKey ? item[maxKey] : 100;
-        const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+
+        const pct = max > 0
+          ? Math.round((val / max) * 100)
+          : 0;
+
         const color = colorForPercent(pct);
+
         const row = document.createElement('div');
+
         row.className = 'bar-row';
+
         row.innerHTML = `
           <div class="bar-head">
-            <span>${escapeHtml(item.label || item.role)}</span>
-            <span class="bar-score">${val}${maxKey ? '/' + max : suffix}</span>
+
+            <span>
+              ${escapeHtml(item.label || item.role)}
+            </span>
+
+            <span class="bar-score">
+              ${val}${maxKey ? '/' + max : suffix}
+            </span>
+
           </div>
+
           <div class="bar-track">
-            <div class="bar-fill" style="width:${pct}%;background:${color};"></div>
+
+            <div
+              class="bar-fill"
+              style="width:${pct}%;background:${color};"
+            ></div>
+
           </div>
         `;
+
         container.appendChild(row);
+
       }
+
     }
+
+    /* =====================================
+       COMMUNITY STATISTICS
+    ====================================== */
 
     async function loadCommunityStats() {
+
       try {
+
         const res = await fetch('/api/stats');
+
         if (!res.ok) return;
+
         const stats = await res.json();
-        document.getElementById('statTotalScans').textContent = String(stats.totalScans || 0);
-        document.getElementById('statUniqueRepos').textContent = String(stats.uniqueRepos || 0);
+
+        document.getElementById('statTotalScans').textContent =
+          String(stats.totalScans || 0);
+
+        document.getElementById('statUniqueRepos').textContent =
+          String(stats.uniqueRepos || 0);
+
         const list = document.getElementById('recentScansList');
-        if (!stats.recentScans || stats.recentScans.length === 0) {
-          list.innerHTML = '<li class="list-item"><span class="scan-meta">No scans recorded yet. Run a scan above to appear here.</span></li>';
+
+        if (
+          !stats.recentScans ||
+          stats.recentScans.length === 0
+        ) {
+
+          list.innerHTML = `
+            <li class="list-item">
+              <span class="scan-meta">
+                No scans recorded yet. Run a scan above to appear here.
+              </span>
+            </li>
+          `;
+
           return;
+
         }
+
         list.innerHTML = '';
+
         for (const item of stats.recentScans) {
+
           const li = document.createElement('li');
+
           li.className = 'list-item';
-          const shortTime = new Date(item.scannedAt).toLocaleString();
+
+          const shortTime =
+            new Date(item.scannedAt).toLocaleString();
+
           li.innerHTML = `
             <div class="scan-row">
+
               <div>
-                <button type="button" class="scan-target">${escapeHtml(item.target)}</button>
-                <div class="scan-meta">${escapeHtml(item.bestRole)} · ${escapeHtml(shortTime)}</div>
+
+                <button
+                  type="button"
+                  class="scan-target"
+                >
+                  ${escapeHtml(item.target)}
+                </button>
+
+                <div class="scan-meta">
+                  ${escapeHtml(item.bestRole)} ·
+                  ${escapeHtml(shortTime)}
+                </div>
+
               </div>
-              <span class="tag-ok">${item.totalScore}/100 [${escapeHtml(item.rating)}]</span>
+
+              <span class="tag-ok">
+                ${item.totalScore}/100
+                [${escapeHtml(item.rating)}]
+              </span>
+
             </div>
           `;
-          li.querySelector('.scan-target').addEventListener('click', () => {
-            input.value = item.target;
-            form.requestSubmit();
-          });
+
+          li.querySelector('.scan-target').addEventListener(
+            'click',
+            () => {
+
+              input.value = item.target;
+
+              form.requestSubmit();
+
+            }
+          );
+
           list.appendChild(li);
+
         }
+
       } catch {
+
         // Ignore transient stats fetch errors
+
       }
+
     }
 
-    copyBulletsBtn.addEventListener('click', async () => {
-      if (!lastBullets.length) return;
-      const text = lastBullets.map((b) => `- ${b}`).join('\n');
-      await navigator.clipboard.writeText(text);
-      copyBulletsBtn.textContent = 'Copied!';
-      setTimeout(() => { copyBulletsBtn.textContent = 'Copy Bullets'; }, 1500);
-    });
+    /* =====================================
+       COPY RESUME BULLETS
+    ====================================== */
 
-    copyReportBtn.addEventListener('click', async () => {
-      if (!lastReportData) return;
-      const d = lastReportData;
-      const md = [
-        `# CloudDeployX Repo Readiness Report`,
-        `- **Target:** \`${d.target}\` (${d.fileCount} files)`,
-        `- **Score:** **${d.totalScore}/${d.maxScore}** (\`${d.rating}\`)`,
-        `- **Best-Fit Role:** ${d.bestFitRole.ready ? `${d.bestFitRole.role} (${d.bestFitRole.score}%)` : d.bestFitRole.role}`,
-        '',
-        '## Pillars',
-        ...d.pillars.map((p) => `- ${p.label}: ${p.score}/${p.maxScore}`),
-        '',
-        '## Top Recommendations',
-        ...d.recommendations.slice(0, 6).map((r) => `- [+${r.points} pts] ${r.message}`)
-      ].join('\n');
-      await navigator.clipboard.writeText(md);
-      copyReportBtn.textContent = 'Copied!';
-      setTimeout(() => { copyReportBtn.textContent = 'Copy Markdown Report'; }, 1500);
-    });
+    copyBulletsBtn.addEventListener(
+      'click',
+      async () => {
 
-    refreshStatsBtn.addEventListener('click', loadCommunityStats);
+        if (!lastBullets.length) return;
+
+        const text = lastBullets
+          .map((b) => `- ${b}`)
+          .join('\n');
+
+        await navigator.clipboard.writeText(text);
+
+        copyBulletsBtn.textContent = 'Copied!';
+
+        setTimeout(() => {
+
+          copyBulletsBtn.textContent = '▣  Copy Bullets';
+
+        }, 1500);
+
+      }
+    );
+
+    /* =====================================
+       COPY MARKDOWN REPORT
+    ====================================== */
+
+    copyReportBtn.addEventListener(
+      'click',
+      async () => {
+
+        if (!lastReportData) return;
+
+        const d = lastReportData;
+
+        const md = [
+
+          `# CloudDeployX Repo Readiness Report`,
+
+          `- **Target:** \`${d.target}\` (${d.fileCount} files)`,
+
+          `- **Score:** **${d.totalScore}/${d.maxScore}** (\`${d.rating}\`)`,
+
+          `- **Best-Fit Role:** ${d.bestFitRole.ready
+            ? `${d.bestFitRole.role} (${d.bestFitRole.score}%)`
+            : d.bestFitRole.role
+          }`,
+
+          '',
+
+          '## Pillars',
+
+          ...d.pillars.map(
+            (p) => `- ${p.label}: ${p.score}/${p.maxScore}`
+          ),
+
+          '',
+
+          '## Top Recommendations',
+
+          ...d.recommendations.slice(0, 6).map(
+            (r) => `- [+${r.points} pts] ${r.message}`
+          )
+
+        ].join('\n');
+
+        await navigator.clipboard.writeText(md);
+
+        copyReportBtn.textContent = 'Copied!';
+
+        setTimeout(() => {
+
+          copyReportBtn.textContent =
+            '↗  Copy Markdown Report';
+
+        }, 1500);
+
+      }
+    );
+
+    /* =====================================
+       REFRESH STATISTICS
+    ====================================== */
+
+    refreshStatsBtn.addEventListener(
+      'click',
+      loadCommunityStats
+    );
+
+    /* =====================================
+       MAIN REPOSITORY SCANNER
+    ====================================== */
 
     form.addEventListener('submit', async (e) => {
+
       e.preventDefault();
+
       errorBox.classList.add('hidden');
+
       results.classList.add('hidden');
+
       loadingBox.classList.remove('hidden');
+
       btn.disabled = true;
+
       btn.textContent = 'Scanning...';
 
       try {
+
         const res = await fetch('/api/scan', {
+
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ target: input.value.trim() })
+
+          headers: {
+            'Content-Type': 'application/json'
+          },
+
+          body: JSON.stringify({
+            target: input.value.trim()
+          })
+
         });
+
         const data = await res.json();
+
         if (!res.ok) {
+
           throw new Error(data.error || 'Scan failed');
+
         }
 
         lastReportData = data;
+
+        /* Overall score */
+
         const circumference = 314.16;
-        const offset = circumference - (data.totalScore / 100) * circumference;
-        const gaugeCircle = document.getElementById('gaugeCircle');
-        gaugeCircle.style.strokeDashoffset = String(offset);
-        gaugeCircle.style.stroke = colorForPercent(data.totalScore);
 
-        document.getElementById('overallNum').textContent = String(data.totalScore);
-        const ratingBadge = document.getElementById('ratingBadge');
+        const offset =
+          circumference -
+          (data.totalScore / 100) * circumference;
+
+        const gaugeCircle =
+          document.getElementById('gaugeCircle');
+
+        gaugeCircle.style.strokeDashoffset =
+          String(offset);
+
+        gaugeCircle.style.stroke =
+          colorForPercent(data.totalScore);
+
+        document.getElementById('overallNum').textContent =
+          String(data.totalScore);
+
+        /* Rating badge */
+
+        const ratingBadge =
+          document.getElementById('ratingBadge');
+
         ratingBadge.textContent = data.rating;
-        ratingBadge.className = badgeClassForScore(data.totalScore);
 
-        document.getElementById('bestRole').textContent = data.bestFitRole.ready
-          ? `${data.bestFitRole.role} (${data.bestFitRole.score}%)`
-          : data.bestFitRole.role;
-        document.getElementById('roleReason').textContent = data.bestFitRole.reason || '';
+        ratingBadge.className =
+          badgeClassForScore(data.totalScore);
 
-        const stackText = data.detectedStack && data.detectedStack.length > 0
-          ? data.detectedStack.join(', ')
-          : 'General';
+        /* Best-fit role */
+
+        document.getElementById('bestRole').textContent =
+          data.bestFitRole.ready
+            ? `${data.bestFitRole.role} (${data.bestFitRole.score}%)`
+            : data.bestFitRole.role;
+
+        document.getElementById('roleReason').textContent =
+          data.bestFitRole.reason || '';
+
+        /* Detected stack */
+
+        const stackText =
+          data.detectedStack &&
+            data.detectedStack.length > 0
+            ? data.detectedStack.join(', ')
+            : 'General';
+
         document.getElementById('metaPills').innerHTML = `
-          <span class="meta-pill"><strong>Files:</strong> ${data.fileCount}</span>
-          <span class="meta-pill"><strong>Stack:</strong> ${escapeHtml(stackText)}</span>
+          <span class="meta-pill">
+            <strong>Files:</strong>
+            ${data.fileCount}
+          </span>
+
+          <span class="meta-pill">
+            <strong>Stack:</strong>
+            ${escapeHtml(stackText)}
+          </span>
         `;
 
-        renderBars(document.getElementById('pillars'), data.pillars, 'score', 'maxScore', '');
-        renderBars(document.getElementById('roles'), data.roleFit, 'score', null, '%');
+        /* Pillar breakdown */
 
-        const recList = document.getElementById('recommendations');
-        recList.innerHTML = data.recommendations.slice(0, 6)
-          .map((r) => `<li class="list-item"><span class="tag-pts">+${r.points} pts</span><span>${escapeHtml(r.message)}</span></li>`)
-          .join('') || '<li class="list-item"><span class="tag-ok">PASS</span><span>No major gaps detected.</span></li>';
+        renderBars(
+          document.getElementById('pillars'),
+          data.pillars,
+          'score',
+          'maxScore',
+          ''
+        );
 
-        const strengthList = document.getElementById('strengths');
+        /* Role-fit breakdown */
+
+        renderBars(
+          document.getElementById('roles'),
+          data.roleFit,
+          'score',
+          null,
+          '%'
+        );
+
+        /* Recommendations */
+
+        const recList =
+          document.getElementById('recommendations');
+
+        recList.innerHTML = data.recommendations
+          .slice(0, 6)
+          .map((r) => `
+            <li class="list-item">
+
+              <span class="tag-pts">
+                +${r.points} pts
+              </span>
+
+              <span>
+                ${escapeHtml(r.message)}
+              </span>
+
+            </li>
+          `)
+          .join('') ||
+          `
+            <li class="list-item">
+
+              <span class="tag-ok">PASS</span>
+
+              <span>
+                No major gaps detected.
+              </span>
+
+            </li>
+          `;
+
+        /* Detected strengths */
+
+        const strengthList =
+          document.getElementById('strengths');
+
         strengthList.innerHTML = data.signals
-          .map((s) => `<li class="list-item"><span class="tag-ok">OK</span><span>${escapeHtml(s)}</span></li>`)
-          .join('') || '<li class="list-item"><span>No Cloud/DevOps signals detected yet.</span></li>';
+          .map((s) => `
+            <li class="list-item">
+
+              <span class="tag-ok">OK</span>
+
+              <span>
+                ${escapeHtml(s)}
+              </span>
+
+            </li>
+          `)
+          .join('') ||
+          `
+            <li class="list-item">
+
+              <span>
+                No Cloud/DevOps signals detected yet.
+              </span>
+
+            </li>
+          `;
+
+        /* Resume bullets */
 
         lastBullets = data.resumeBullets || [];
-        const bulletList = document.getElementById('bullets');
+
+        const bulletList =
+          document.getElementById('bullets');
+
         bulletList.innerHTML = lastBullets
-          .map((b) => `<li class="list-item"><span>${escapeHtml(b)}</span></li>`)
-          .join('') || '<li class="list-item"><span>Add CI/CD, Docker, or IaC foundations to generate resume bullets.</span></li>';
+          .map((b) => `
+            <li class="list-item">
+
+              <span>
+                ${escapeHtml(b)}
+              </span>
+
+            </li>
+          `)
+          .join('') ||
+          `
+            <li class="list-item">
+
+              <span>
+                Add CI/CD, Docker, or IaC foundations
+                to generate resume bullets.
+              </span>
+
+            </li>
+          `;
+
+        /* Show results */
 
         results.classList.remove('hidden');
+
+        /* Refresh community statistics */
+
         loadCommunityStats();
+
       } catch (err) {
+
         errorBox.textContent = err.message;
+
         errorBox.classList.remove('hidden');
+
       } finally {
+
         loadingBox.classList.add('hidden');
+
         btn.disabled = false;
+
         btn.textContent = 'Scan Repository';
+
       }
+
     });
 
+    /* =====================================
+       INITIAL STATISTICS LOAD
+    ====================================== */
+
     loadCommunityStats();
+
   </script>
+
 </body>
+
 </html>
