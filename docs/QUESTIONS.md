@@ -1,19 +1,19 @@
 # 📚 YAML Practice Syllabus
 
-This document lists the detailed questions for each level of the basic YAML exercises in `YAML-PRACTICE/`. Use this as a reference when writing your solutions in the corresponding files.
+This document lists the detailed questions for each level of the basic YAML exercises in `exercises/yaml-basics/`. Use this as a reference when writing your solutions in the corresponding files.
 
 ---
 
 ## 🟢 LEVEL 1: Basic Key-Value Pairs
 
-### Question 1 (`YAML-PRACTICE/1.yml`)
+### Question 1 (`exercises/yaml-basics/1.yml`)
 Create YAML representing a student profile with the following key-value pairs:
 - **Name**: "Rahul"
 - **Age**: 22
 - **Grade**: "A"
 - **Passed**: true
 
-### Question 2 (`YAML-PRACTICE/2.yml`)
+### Question 2 (`exercises/yaml-basics/2.yml`)
 Create YAML representing a product with the following key-value pairs:
 - **Product ID**: 101
 - **Name**: "Laptop"
@@ -24,7 +24,7 @@ Create YAML representing a product with the following key-value pairs:
 
 ## 🟡 LEVEL 2: Nested Objects
 
-### Question 3 (`YAML-PRACTICE/3.yml`)
+### Question 3 (`exercises/yaml-basics/3.yml`)
 Create YAML for a car with the following structure:
 - **Brand**: "Toyota"
 - **Model**: "Camry"
@@ -33,7 +33,7 @@ Create YAML for a car with the following structure:
   - **Horsepower**: 300
   - **Fuel**: "Petrol"
 
-### Question 4 (`YAML-PRACTICE/4.yml`)
+### Question 4 (`exercises/yaml-basics/4.yml`)
 Create YAML for a company with the following structure:
 - **Company name**: "Google"
 - **Address** (nested object):
@@ -45,14 +45,14 @@ Create YAML for a company with the following structure:
 
 ## 🔵 LEVEL 3: Simple Lists
 
-### Question 5 (`YAML-PRACTICE/5.yml`)
+### Question 5 (`exercises/yaml-basics/5.yml`)
 Create YAML representing a grocery list containing the following elements:
 - Milk
 - Eggs
 - Bread
 - Butter
 
-### Question 6 (`YAML-PRACTICE/6.yml`)
+### Question 6 (`exercises/yaml-basics/6.yml`)
 Create YAML representing exam scores for the following subjects:
 - **Math**: 85
 - **Science**: 90
@@ -63,14 +63,14 @@ Create YAML representing exam scores for the following subjects:
 
 ## 🟣 LEVEL 4: Complex Lists (List of Objects)
 
-### Question 7 (`YAML-PRACTICE/7.yml`)
+### Question 7 (`exercises/yaml-basics/7.yml`)
 Create YAML representing a library with a list of books. Each book must have:
 - **Title**
 - **Author**
 - **Year**
 - *List at least 2 books.*
 
-### Question 8 (`YAML-PRACTICE/8.yml`)
+### Question 8 (`exercises/yaml-basics/8.yml`)
 Create YAML representing a restaurant menu with a list of items. Each item must have:
 - **Name**
 - **Price**
@@ -81,14 +81,14 @@ Create YAML representing a restaurant menu with a list of items. Each item must 
 
 ## 🟠 LEVEL 5: Mixed Structures
 
-### Question 9 (`YAML-PRACTICE/9.yml`)
+### Question 9 (`exercises/yaml-basics/9.yml`)
 Create YAML representing a school containing:
 - **School name**: "City High School"
 - **Total students**: 500
 - **Grades offered** (inline or block list): `[9, 10, 11, 12]`
 - **Teachers list** (list of objects containing: `name` and `subject`, minimum 2 teachers).
 
-### Question 10 (`YAML-PRACTICE/10.yml`)
+### Question 10 (`exercises/yaml-basics/10.yml`)
 Create YAML representing a mobile phone containing:
 - **Brand**: "Apple"
 - **Model**: "iPhone 15"
@@ -103,7 +103,7 @@ Create YAML representing a mobile phone containing:
 
 ## 🔴 LEVEL 6: Real-World Scenarios
 
-### Question 11 (`YAML-PRACTICE/11.yml`)
+### Question 11 (`exercises/yaml-basics/11.yml`)
 Create YAML representing a simple GitHub Actions workflow containing:
 - **Name**: "Test Workflow"
 - **Trigger**: on push to main branch
@@ -115,7 +115,7 @@ Create YAML representing a simple GitHub Actions workflow containing:
     3. Run `npm install`
     4. Run `npm test`
 
-### Question 12 (`YAML-PRACTICE/12.yml`)
+### Question 12 (`exercises/yaml-basics/12.yml`)
 Create YAML representing comments on a social media post:
 - **Username**: "tech_guru"
 - **Post ID**: 456
@@ -127,7 +127,7 @@ Create YAML representing comments on a social media post:
 
 ## 🔥 LEVEL 7: Challenge Questions
 
-### Question 13 (`YAML-PRACTICE/13.yml`)
+### Question 13 (`exercises/yaml-basics/13.yml`)
 Create YAML representing an e-commerce order containing:
 - **Order ID**: "ORD-1001"
 - **Customer** (nested object containing `name`, `email`, and `address` with nested `street` and `city` details):
@@ -139,7 +139,7 @@ Create YAML representing an e-commerce order containing:
 - **Total amount**: 1250 (must equal calculation of items)
 - **Payment status**: "Completed"
 
-### Question 14 (`YAML-PRACTICE/14.yml`)
+### Question 14 (`exercises/yaml-basics/14.yml`)
 Create YAML representing a Docker Compose file structure containing:
 - **Version**: "3.8"
 - **Services** (nested object containing 2 services: `web` and `database`):

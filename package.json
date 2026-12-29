@@ -2,11 +2,15 @@
   "name": "clouddeployx",
   "version": "1.0.0",
   "description": "",
-  "main": "app.js",
+  "main": "src/app.js",
+  "bin": {
+    "clouddeployx-grade": "src/grader/index.js"
+  },
   "scripts": {
-    "test": "node --test test/app.test.js",
-    "lint": "eslint app.js scripts/**/*.js test/**/*.js",
-    "grade": "node scripts/grader.js"
+    "start": "node src/app.js",
+    "test": "node --test test/*.test.js",
+    "lint": "eslint src/**/*.js test/**/*.js",
+    "grade": "node src/grader/index.js"
   },
   "keywords": [],
   "author": "",

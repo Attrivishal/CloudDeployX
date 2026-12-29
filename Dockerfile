@@ -1,17 +1,19 @@
-#base image
-FROM node:18-alpine
+FROM node:20-alpine
 
-# set working directory
 WORKDIR /app
 
-# copy package.json and install dependencies
-COPY package.json ./
-RUN npm install
-# copy the rest of the application code
-COPY . .
+# Install production dependencies only
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 
-# expose the port the app runs on
+# Copy application source
+COPY src/app.js ./src/app.js
+
 EXPOSE 3000
 
-# start the application
-CMD ["node", "app.js"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD node -e "require('http').get('http://127.0.0.1:3000/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+
+USER node
+
+CMD ["node", "src/app.js"]

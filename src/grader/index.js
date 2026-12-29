@@ -904,126 +904,160 @@ const githubActionsTests = {
   // ADD YOUR CUSTOM FILES HERE
   // ============================================
   'realQ.yml': {
-    name: '📁 Custom Practice Workflow 1',
+    name: 'Custom Practice Workflow 1',
     validate: (data) => {
       return validateBasicYAML(data);
     }
   },
   'realQ2.yml': {
-    name: '📁 Custom Practice Workflow 2',
+    name: 'Custom Practice Workflow 2',
     validate: (data) => {
       return validateBasicYAML(data);
     }
   }
 };
 
-function runGrader() {
+function evaluateDirectory(dirPath, tests, options = {}) {
+  const { checkDuplicateOn = false } = options;
+  let passed = 0;
+  const total = Object.keys(tests).length;
+  const results = [];
+
+  for (const [filename, test] of Object.entries(tests)) {
+    const filePath = path.join(dirPath, filename);
+    if (!fs.existsSync(filePath)) {
+      results.push({ filename, name: test.name, status: 'not_started' });
+      continue;
+    }
+
+    try {
+      const fileContent = fs.readFileSync(filePath, 'utf8');
+
+      if (checkDuplicateOn) {
+        const onMatches = fileContent.match(/^\s*on\s*:/gm);
+        if (onMatches && onMatches.length > 1) {
+          results.push({
+            filename,
+            name: test.name,
+            status: 'error',
+            message: "Duplicate 'on:' keys - merge into single block"
+          });
+          continue;
+        }
+      }
+
+      const parsed = YAML.parse(fileContent);
+      const validationResult = test.validate(parsed);
+      if (validationResult === true) {
+        passed++;
+        results.push({ filename, name: test.name, status: 'passed' });
+      } else {
+        results.push({
+          filename,
+          name: test.name,
+          status: 'failed',
+          message: validationResult
+        });
+      }
+    } catch (err) {
+      results.push({
+        filename,
+        name: test.name,
+        status: 'error',
+        message: err.message
+      });
+    }
+  }
+
+  return { passed, total, results };
+}
+
+function printResultsTable(title, evaluation) {
+  for (const item of evaluation.results) {
+    const dots = '.'.repeat(Math.max(2, 42 - item.name.length));
+    if (item.status === 'not_started') {
+      console.log(`│ ${styles.dim}-${styles.reset} ${styles.yellow}${item.filename.padEnd(10)}${styles.reset} ${item.name} ${styles.dim}${dots} Not Started${styles.reset}`);
+    } else if (item.status === 'passed') {
+      console.log(`│ ${styles.green}+${styles.reset} ${styles.green}${item.filename.padEnd(10)}${styles.reset} ${item.name} ${styles.dim}${dots} Passed${styles.reset}`);
+    } else if (item.status === 'failed') {
+      console.log(`│ ${styles.red}x${styles.reset} ${styles.red}${item.filename.padEnd(10)}${styles.reset} ${item.name} ${styles.dim}${dots} Failed${styles.reset}`);
+      console.log(`│   ${styles.dim}->${styles.reset} ${styles.yellow}${item.message}${styles.reset}`);
+    } else {
+      console.log(`│ ${styles.red}x${styles.reset} ${styles.red}${item.filename.padEnd(10)}${styles.reset} ${item.name} ${styles.dim}${dots} Error${styles.reset}`);
+      console.log(`│   ${styles.dim}->${styles.reset} ${styles.yellow}${item.message}${styles.reset}`);
+    }
+  }
+}
+
+function runGrader(options = {}) {
+  const {
+    json = process.argv.includes('--json'),
+    practiceDir = path.join(__dirname, '../../exercises/yaml-basics'),
+    realQDir = path.join(__dirname, '../../exercises/github-actions')
+  } = options;
+
+  const practiceEval = evaluateDirectory(practiceDir, yamlPracticeTests);
+  const realQEval = evaluateDirectory(realQDir, githubActionsTests, { checkDuplicateOn: true });
+
+  const totalPassed = practiceEval.passed + realQEval.passed;
+  const totalExercises = practiceEval.total + realQEval.total;
+  const totalPercent = totalExercises > 0 ? Math.round((totalPassed / totalExercises) * 100) : 0;
+
+  if (json) {
+    const payload = {
+      yamlPractice: practiceEval,
+      githubActions: realQEval,
+      overall: {
+        passed: totalPassed,
+        total: totalExercises,
+        percent: totalPercent
+      }
+    };
+    console.log(JSON.stringify(payload, null, 2));
+    return payload;
+  }
+
   heading('CloudDeployX Interactive Learning Grader');
 
-  const practiceDir = path.join(__dirname, '../YAML-PRACTICE');
-  const realQDir = path.join(__dirname, '../Real-world-questions');
-
-  let practicePassed = 0;
-  let practiceTotal = Object.keys(yamlPracticeTests).length;
-  let realQPassed = 0;
-  let realQTotal = Object.keys(githubActionsTests).length;
-
   console.log(`${styles.bold}${styles.cyan}┌─ YAML Basic & Mixed Practice ─────────────────────────┐${styles.reset}\n`);
-  for (const [filename, test] of Object.entries(yamlPracticeTests)) {
-    const filePath = path.join(practiceDir, filename);
-    if (!fs.existsSync(filePath)) {
-      console.log(`│ ${styles.dim}○${styles.reset} ${styles.yellow}${filename.padEnd(8)}${styles.reset} ${test.name.padEnd(40)} ${styles.dim}─ Not Started${styles.reset}`);
-      continue;
-    }
-
-    try {
-      const fileContent = fs.readFileSync(filePath, 'utf8');
-      const parsed = YAML.parse(fileContent);
-      
-      const validationResult = test.validate(parsed);
-      if (validationResult === true) {
-        practicePassed++;
-        console.log(`│ ${styles.green}✔${styles.reset} ${styles.green}${filename.padEnd(8)}${styles.reset} ${test.name.padEnd(40)} ${styles.dim}─ Passed${styles.reset}`);
-      } else {
-        console.log(`│ ${styles.red}✘${styles.reset} ${styles.red}${filename.padEnd(8)}${styles.reset} ${test.name.padEnd(40)} ${styles.dim}─ Failed${styles.reset}`);
-        console.log(`│   ${styles.dim}→${styles.reset} ${styles.yellow}${validationResult}${styles.reset}`);
-      }
-    } catch (err) {
-      console.log(`│ ${styles.red}✘${styles.reset} ${styles.red}${filename.padEnd(8)}${styles.reset} ${test.name.padEnd(40)} ${styles.dim}─ Error${styles.reset}`);
-      console.log(`│   ${styles.dim}→${styles.reset} ${styles.yellow}${err.message}${styles.reset}`);
-    }
-  }
+  printResultsTable('Basic YAML Practice', practiceEval);
   console.log(`${styles.cyan}└────────────────────────────────────────────────────────────┘${styles.reset}`);
 
-  printSummary('Basic YAML Practice', practicePassed, practiceTotal);
+  printSummary('Basic YAML Practice', practiceEval.passed, practiceEval.total);
 
   console.log(`\n${styles.bold}${styles.cyan}┌─ GitHub Actions Workflow Practice ─────────────────────┐${styles.reset}\n`);
-  for (const [filename, test] of Object.entries(githubActionsTests)) {
-    const filePath = path.join(realQDir, filename);
-    if (!fs.existsSync(filePath)) {
-      console.log(`│ ${styles.dim}○${styles.reset} ${styles.yellow}${filename.padEnd(8)}${styles.reset} ${test.name.padEnd(40)} ${styles.dim}─ Not Started${styles.reset}`);
-      continue;
-    }
-
-    try {
-      const fileContent = fs.readFileSync(filePath, 'utf8');
-      
-      const onMatches = fileContent.match(/^\s*on\s*:/gm);
-      if (onMatches && onMatches.length > 1) {
-        console.log(`│ ${styles.red}✘${styles.reset} ${styles.red}${filename.padEnd(8)}${styles.reset} ${test.name.padEnd(40)} ${styles.dim}─ Error${styles.reset}`);
-        console.log(`│   ${styles.dim}→${styles.reset} ${styles.yellow}Duplicate 'on:' keys - merge into single block${styles.reset}`);
-        continue;
-      }
-
-      const parsed = YAML.parse(fileContent);
-      const validationResult = test.validate(parsed);
-      if (validationResult === true) {
-        realQPassed++;
-        console.log(`│ ${styles.green}✔${styles.reset} ${styles.green}${filename.padEnd(8)}${styles.reset} ${test.name.padEnd(40)} ${styles.dim}─ Passed${styles.reset}`);
-      } else {
-        console.log(`│ ${styles.red}✘${styles.reset} ${styles.red}${filename.padEnd(8)}${styles.reset} ${test.name.padEnd(40)} ${styles.dim}─ Failed${styles.reset}`);
-        console.log(`│   ${styles.dim}→${styles.reset} ${styles.yellow}${validationResult}${styles.reset}`);
-      }
-    } catch (err) {
-      console.log(`│ ${styles.red}✘${styles.reset} ${styles.red}${filename.padEnd(8)}${styles.reset} ${test.name.padEnd(40)} ${styles.dim}─ Syntax Error${styles.reset}`);
-      console.log(`│   ${styles.dim}→${styles.reset} ${styles.yellow}${err.message}${styles.reset}`);
-    }
-  }
+  printResultsTable('GitHub Actions Practice', realQEval);
   console.log(`${styles.cyan}└────────────────────────────────────────────────────────────┘${styles.reset}`);
 
-  printSummary('GitHub Actions Practice', realQPassed, realQTotal);
+  printSummary('GitHub Actions Practice', realQEval.passed, realQEval.total);
 
-  const totalPassed = practicePassed + realQPassed;
-  const totalExercises = practiceTotal + realQTotal;
-  const totalPercent = Math.round((totalPassed / totalExercises) * 100);
   const barLength = 30;
   const filled = Math.round((totalPercent / 100) * barLength);
   const bar = '█'.repeat(filled) + '░'.repeat(barLength - filled);
 
   console.log(`\n${styles.bold}${styles.white}════════════════════════════════════════════════════════════${styles.reset}`);
-  console.log(`${styles.bold}${styles.cyan}  🎯 OVERALL PROGRESS DASHBOARD${styles.reset}`);
+  console.log(`${styles.bold}${styles.cyan}  OVERALL PROGRESS SUMMARY${styles.reset}`);
   console.log(`${styles.bold}${styles.white}════════════════════════════════════════════════════════════${styles.reset}`);
   console.log(`  ${styles.white}Completion Rate:${styles.reset} ${styles.bold}[${bar}]${styles.reset}`);
   console.log(`  ${styles.white}Total Exercises:${styles.reset} ${styles.bold}${totalExercises}${styles.reset} (including custom files)`);
   console.log(`  ${styles.white}Total Completed:${styles.reset} ${styles.bold}${totalPassed}/${totalExercises}${styles.reset} exercises`);
   
   let gradeColor = styles.red;
-  let gradeIcon = '🔴';
-  if (totalPercent >= 100) { gradeColor = styles.green; gradeIcon = '🏆'; }
-  else if (totalPercent >= 75) { gradeColor = styles.yellow; gradeIcon = '🟡'; }
-  else if (totalPercent >= 40) { gradeColor = styles.cyan; gradeIcon = '🔵'; }
-  else gradeIcon = '🔴';
+  let gradeStatus = '[NEEDS WORK]';
+  if (totalPercent >= 100) { gradeColor = styles.green; gradeStatus = '[COMPLETE]'; }
+  else if (totalPercent >= 75) { gradeColor = styles.yellow; gradeStatus = '[ALMOST THERE]'; }
+  else if (totalPercent >= 40) { gradeColor = styles.cyan; gradeStatus = '[IN PROGRESS]'; }
 
-  console.log(`  ${styles.white}Overall Grade:${styles.reset} ${gradeColor}${totalPercent}%${styles.reset} ${gradeIcon}`);
+  console.log(`  ${styles.white}Overall Grade:${styles.reset}   ${gradeColor}${totalPercent}% ${gradeStatus}${styles.reset}`);
   console.log(`${styles.bold}${styles.white}════════════════════════════════════════════════════════════${styles.reset}`);
 
   // List all files in the directory
-  console.log(`\n${styles.bold}${styles.cyan}📁 All YAML files in Real-world-questions:${styles.reset}`);
+  console.log(`\n${styles.bold}${styles.cyan}Files in exercises/github-actions:${styles.reset}`);
   console.log(`${styles.dim}─────────────────────────────────────────────────────────────────${styles.reset}`);
-  const allFiles = fs.readdirSync(realQDir).filter(f => f.endsWith('.yml'));
+  const allFiles = fs.existsSync(realQDir) ? fs.readdirSync(realQDir).filter(f => f.endsWith('.yml')) : [];
   allFiles.forEach(file => {
     const isInTests = githubActionsTests[file];
-    const status = isInTests ? `${styles.green}✓${styles.reset}` : `${styles.dim}○${styles.reset}`;
+    const status = isInTests ? `${styles.green}+${styles.reset}` : `${styles.dim}-${styles.reset}`;
     const icon = isInTests ? '' : ' (custom - basic validation only)';
     console.log(`  ${status} ${styles.cyan}${file.padEnd(15)}${styles.reset}${styles.dim}${icon}${styles.reset}`);
   });
@@ -1031,14 +1065,32 @@ function runGrader() {
   console.log(`  ${styles.white}Total:${styles.reset} ${allFiles.length} YAML files\n`);
 
   if (totalPercent < 100) {
-    console.log(`\n${styles.bold}${styles.yellow}💡 Tip:${styles.reset} ${styles.dim}Run this command again after fixing your YAML files to re-grade.${styles.reset}\n`);
-    process.exit(1);
+    console.log(`\n${styles.bold}${styles.yellow}Tip:${styles.reset} ${styles.dim}Run this command again after fixing your YAML files to re-grade.${styles.reset}\n`);
   } else {
-    console.log(`\n${styles.bold}${styles.green}🎉 EXCELLENT! You've mastered YAML & GitHub Actions! 🎉${styles.reset}\n`);
-    process.exit(0);
+    console.log(`\n${styles.bold}${styles.green}All exercises passed. Ready for CI.${styles.reset}\n`);
   }
+
+  return {
+    yamlPractice: practiceEval,
+    githubActions: realQEval,
+    overall: {
+      passed: totalPassed,
+      total: totalExercises,
+      percent: totalPercent
+    }
+  };
 }
 
 if (require.main === module) {
-  runGrader();
+  const result = runGrader();
+  process.exit(result.overall.percent < 100 ? 1 : 0);
 }
+
+module.exports = {
+  findKey,
+  deepGet,
+  evaluateDirectory,
+  runGrader,
+  yamlPracticeTests,
+  githubActionsTests
+};

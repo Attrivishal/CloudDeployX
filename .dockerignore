@@ -1,0 +1,16 @@
+node_modules/
+.git/
+.github/
+.devbox/
+.vscode/
+.DS_Store
+test/
+scripts/
+exercises/
+docs/
+*.md
+*.html
+*.m
+devbox.json
+devbox.lock
+eslint.config.js

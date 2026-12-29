@@ -1,5 +1,7 @@
 # CloudDeployX
 
+[![CloudDeployX Exercise Grader](https://github.com/Attrivishal/CloudDeployX/actions/workflows/grade.yml/badge.svg)](https://github.com/Attrivishal/CloudDeployX/actions/workflows/grade.yml)
+
 CloudDeployX is a hands-on YAML and GitHub Actions learning lab. It combines beginner-friendly YAML exercises, real-world CI/CD workflow challenges, an automated grader, and a small Node.js application that can be tested, linted, containerized, and executed through GitHub Actions.
 
 The project is designed for practical DevOps learning: write YAML, run the local grader, fix feedback, and then validate the same skills through CI workflows.
@@ -20,21 +22,27 @@ The project is designed for practical DevOps learning: write YAML, run the local
 ├── .github/
 │   └── workflows/
 │       ├── docker.yml          # Docker image build and push workflow
-│       ├── grade.yml           # CI workflow for linting, testing, and grading
+│       ├── grade.yml           # CI workflow for linting, testing, grading & Docker build check
 │       └── hello.yml           # Basic GitHub Actions example
-├── Real-world-questions/       # GitHub Actions workflow practice files
-├── YAML-PRACTICE/              # YAML syntax and data-structure exercises
-├── scripts/
-│   └── grader.js               # Automated YAML and workflow grader
+├── docs/
+│   ├── CICD-CHEAT-SHEET.md     # GitHub Actions and CI/CD reference guide
+│   ├── QUESTIONS.md            # Exercise syllabus and requirements
+│   └── cheat-sheet.html        # Interactive HTML CI/CD cheat sheet
+├── exercises/
+│   ├── github-actions/         # GitHub Actions workflow practice files
+│   └── yaml-basics/            # YAML syntax and data-structure exercises
+├── src/
+│   ├── grader/
+│   │   └── index.js            # Automated YAML and workflow grader CLI
+│   └── app.js                  # Minimal HTTP server with /health endpoint
 ├── test/
-│   └── app.test.js             # Node.js test suite
-├── app.js                      # Minimal HTTP server used for CI practice
-├── CICD-CHEAT-SHEET.md         # GitHub Actions and CI/CD reference guide
-├── QUESTIONS.md                # Exercise syllabus and requirements
-├── Dockerfile                  # Production container image definition
+│   ├── app.test.js             # HTTP server & healthcheck tests
+│   └── grader.test.js          # Grader unit tests
+├── .dockerignore               # Docker build context exclusions
+├── Dockerfile                  # Hardened non-root production container image
 ├── devbox.json                 # Local toolchain definition
 ├── eslint.config.js            # ESLint flat config
-└── package.json                # Project scripts and development dependencies
+└── package.json                # Project scripts, CLI bin, and dev dependencies
 ```
 
 ## Prerequisites
@@ -82,7 +90,7 @@ npm run lint
 
 ### 1. YAML Fundamentals
 
-Practice files are located in `YAML-PRACTICE/`.
+Practice files are located in `exercises/yaml-basics/`.
 
 The exercises progress through:
 
@@ -94,11 +102,11 @@ The exercises progress through:
 - Workflow-style YAML
 - Docker Compose-style configuration
 
-Use `QUESTIONS.md` as the source of truth for each exercise requirement.
+Use `docs/QUESTIONS.md` as the source of truth for each exercise requirement.
 
 ### 2. GitHub Actions Practice
 
-Workflow practice files are located in `Real-world-questions/`.
+Workflow practice files are located in `exercises/github-actions/`.
 
 The exercises cover:
 
@@ -116,11 +124,11 @@ The exercises cover:
 
 ### 3. CI/CD Reference Material
 
-Use `CICD-CHEAT-SHEET.md` as a quick reference for common GitHub Actions patterns. It includes examples for checkout, language setup, dependency installation, testing, Docker publishing, AWS deployment, secrets, artifacts, branch conditions, and matrix builds.
+Use `docs/CICD-CHEAT-SHEET.md` as a quick reference for common GitHub Actions patterns. It includes examples for checkout, language setup, dependency installation, testing, Docker publishing, AWS deployment, secrets, artifacts, branch conditions, and matrix builds.
 
 ## Automated Grader
 
-The grader is implemented in `scripts/grader.js`. It parses YAML files, validates expected structure, and prints a progress dashboard for both exercise sets.
+The grader is implemented in `src/grader/index.js`. It parses YAML files, validates expected structure, and prints a progress dashboard for both exercise sets.
 
 The grader checks:
 
@@ -135,6 +143,12 @@ Run it any time after editing exercises:
 
 ```bash
 npm run grade
+```
+
+For machine-readable JSON output (useful in CI or scripts):
+
+```bash
+npm run grade -- --json
 ```
 
 ## GitHub Actions Workflows
@@ -190,8 +204,8 @@ http://localhost:3000
 
 ## Recommended Workflow
 
-1. Read the exercise requirement in `QUESTIONS.md`.
-2. Edit the matching file in `YAML-PRACTICE/` or `Real-world-questions/`.
+1. Read the exercise requirement in `docs/QUESTIONS.md`.
+2. Edit the matching file in `exercises/yaml-basics/` or `exercises/github-actions/`.
 3. Run `npm run grade`.
 4. Fix any syntax or structure feedback.
 5. Run `npm run lint` and `npm test`.
