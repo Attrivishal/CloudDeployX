@@ -26,8 +26,7 @@ The project is designed for practical DevOps learning: write YAML, run the local
 │       └── hello.yml           # Basic GitHub Actions example
 ├── docs/
 │   ├── CICD-CHEAT-SHEET.md     # GitHub Actions and CI/CD reference guide
-│   ├── QUESTIONS.md            # Exercise syllabus and requirements
-│   └── cheat-sheet.html        # Interactive HTML CI/CD cheat sheet
+│   └── QUESTIONS.md            # Exercise syllabus and requirements
 ├── exercises/
 │   ├── github-actions/         # GitHub Actions workflow practice files
 │   └── yaml-basics/            # YAML syntax and data-structure exercises

@@ -1011,7 +1011,5 @@ jobs:
 ---
 
 <p align="center">
-  <strong>Built for <a href="./README.md">CloudDeployX</a></strong> · Covers 95% of CI/CD questions 🚀
-  <br />
-  <sub>Also available as an <a href="./cheat-sheet.html">interactive HTML version</a> with search, filters & copy-to-clipboard</sub>
+  <strong>Built for <a href="../README.md">CloudDeployX</a></strong> · Covers 95% of CI/CD questions
 </p>
