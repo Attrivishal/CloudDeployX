@@ -2,112 +2,67 @@
 
 [![CloudDeployX Exercise Grader](https://github.com/Attrivishal/CloudDeployX/actions/workflows/grade.yml/badge.svg)](https://github.com/Attrivishal/CloudDeployX/actions/workflows/grade.yml)
 
-CloudDeployX is a hands-on YAML and GitHub Actions learning lab. It combines beginner-friendly YAML exercises, real-world CI/CD workflow challenges, an automated grader, and a small Node.js application that can be tested, linted, containerized, and executed through GitHub Actions.
+**CloudDeployX** is a **DevOps & Cloud Repo Readiness Scanner**, **Reusable GitHub Action**, and **Interactive CI/CD Learning Lab** built in Node.js. It audits any local or public GitHub repository across CI/CD security, Docker hardening, Infrastructure as Code, Observability, and Hygiene—producing a `0–100` readiness score, role-fit breakdown, prioritized fixes, and tailored resume bullets.
 
-The project is designed for practical DevOps learning: write YAML, run the local grader, fix feedback, and then validate the same skills through CI workflows.
+---
 
-## What This Project Covers
+## Key Capabilities
 
-- YAML syntax fundamentals: key-value pairs, nesting, lists, lists of objects, and mixed structures.
-- GitHub Actions workflow design: triggers, jobs, steps, dependencies, conditions, environments, matrix builds, and scheduled workflows.
-- CI/CD fundamentals: checkout, setup, install, lint, test, build, package, and deploy patterns.
-- Local validation: Node.js tests, ESLint checks, and a custom YAML exercise grader.
-- Docker basics: a simple containerized Node.js web server and a Docker image publishing workflow.
-- Local GitHub Actions testing with `act` through the included Devbox environment.
+- **Repo Readiness & Role-Fit Scanner (`npm run scan`)**: Static-analysis CLI that scans local folders or remote public GitHub repositories (`https://github.com/owner/repo` or `owner/repo`) without requiring manual cloning.
+- **Role-Fit Engine & Honest Guard**: Evaluates alignment across **DevOps / CI-CD**, **Cloud / IaC**, **SRE / Observability**, and **DevSecOps** roles, detects the project stack (`Node.js`, `Python`, `Go`, `Rust`, `Java`, `Terraform`, `Docker`, `GitHub Actions`), and flags repositories that lack a Cloud/DevOps foundation yet.
+- **Secret & Security Hygiene**: Checks for committed `.env` / private key files, hardcoded credentials (`AKIA...`, `ghp_...`, `github_pat_...`, private key headers), unpinned GitHub Actions, missing `permissions:` blocks, and script injection patterns.
+- **Live Web Playground (`npm start`)**: Interactive dark-mode dashboard (`src/public/index.html`) with a `0–100` score gauge, pillar & role-fit bars, `POST /api/scan` API, and one-click copyable resume bullets.
+- **Reusable Composite GitHub Action (`action.yml`)**: Drops into any CI workflow to post a Markdown readiness report to `$GITHUB_STEP_SUMMARY`, auto-comment on Pull Requests, expose `score` / `best-role` outputs, and enforce `min-score` quality gates.
+- **Automated YAML & Workflow Grader (`npm run grade`)**: Validates 31 progressive YAML and GitHub Actions workflow exercises (`100%` pass rate) with terminal and `--json` output.
 
-## Repository Structure
+---
 
-```text
-.
-├── .github/
-│   └── workflows/
-│       ├── docker.yml          # Docker image build and push workflow
-│       ├── grade.yml           # CI workflow for linting, testing, grading & Docker build check
-│       └── hello.yml           # Basic GitHub Actions example
-├── docs/
-│   ├── CICD-CHEAT-SHEET.md     # GitHub Actions and CI/CD reference guide
-│   └── QUESTIONS.md            # Exercise syllabus and requirements
-├── exercises/
-│   ├── github-actions/         # GitHub Actions workflow practice files
-│   └── yaml-basics/            # YAML syntax and data-structure exercises
-├── src/
-│   ├── grader/
-│   │   └── index.js            # Automated YAML and workflow grader CLI
-│   └── app.js                  # Minimal HTTP server with /health endpoint
-├── test/
-│   ├── app.test.js             # HTTP server & healthcheck tests
-│   └── grader.test.js          # Grader unit tests
-├── .dockerignore               # Docker build context exclusions
-├── Dockerfile                  # Hardened non-root production container image
-├── devbox.json                 # Local toolchain definition
-├── eslint.config.js            # ESLint flat config
-└── package.json                # Project scripts, CLI bin, and dev dependencies
-```
+## Scoring Matrix (100 Points)
 
-## Prerequisites
+| Pillar | Max Score | What It Evaluates |
+|---|---:|---|
+| **CI/CD & Pipeline Security** | 25 | Workflow presence, automated lint/test steps, dependency/Buildx caching, `permissions:`, pinned action refs, script-injection safety |
+| **Containerization** | 20 | `Dockerfile`, pinned base image tag (no `:latest`), multi-stage/lean builds, non-root `USER`, `HEALTHCHECK`, `.dockerignore` |
+| **Infrastructure as Code** | 20 | Terraform (`*.tf`), Pulumi, Ansible, Kubernetes manifests, Helm charts, Docker Compose, environment separation (`tfvars`/overlays) |
+| **Observability & Reliability** | 15 | `/health` or `/ready` endpoints, `/metrics`, Prometheus/Grafana/OpenTelemetry configs, alerting rules, structured logging |
+| **Testing, Docs & Hygiene** | 20 | Automated test suite, linter config, `README.md` depth, `.gitignore`, committed secret/key checks |
 
-- Node.js 20 or compatible Node.js runtime
-- npm
-- Docker, required for Docker builds and local `act` runs
-- Optional: Devbox, if you want the included local tooling environment
+---
 
-## Getting Started
+## Quick Start
 
-Install project dependencies:
-
+### 1. Install Dependencies
 ```bash
 npm install
 ```
 
-Run the full YAML and GitHub Actions exercise grader:
-
+### 2. Run the Web Playground
 ```bash
-npm run grade
+npm start
 ```
+Open `http://localhost:3000` in your browser and enter any public GitHub repository (e.g., `Attrivishal/CloudDeployX`).
 
-Run the Node.js unit tests:
+- `GET /` — Web Playground UI
+- `GET /health` — Health check endpoint (`200` JSON)
+- `POST /api/scan` — Scans a public GitHub URL or `owner/repo` slug
 
-```bash
-npm test
-```
-
-Run lint checks:
-
-```bash
-npm run lint
-```
-
-## Available npm Scripts
-
-| Command | Purpose |
-|---|---|
-| `npm run scan -- <path \| url>` | Audits a local folder or GitHub repo for Cloud/DevOps readiness and role fit. |
-| `npm run grade` | Runs the custom CloudDeployX exercise grader. |
-| `npm test` | Runs the Node.js test suite with the native test runner. |
-| `npm run lint` | Runs ESLint against the app, scanner, grader, and tests. |
-
-## Repo Readiness & Role-Fit Scanner
-
-Scan any local repository or public GitHub repository (even if it is not cloned locally) to get a `0–100` readiness score, best-fit role (*DevOps*, *Cloud / IaC*, *SRE / Observability*, *DevSecOps*), prioritized improvements, and tailored resume bullets:
-
+### 3. Run the CLI Scanner
 ```bash
 # Scan the current repository
 npm run scan -- .
 
-# Scan any public GitHub repository directly
-# These are my repository Link you can replace them with your repository
+# Scan any public GitHub repository directly (no local clone needed)
 npm run scan -- https://github.com/Attrivishal/CloudDeployX
 npm run scan -- Attrivishal/CloudDeployX
 
 # Export Markdown or JSON, or gate CI on a minimum score
 npm run scan -- . --markdown
 npm run scan -- . --json
-npm run scan -- . --min-score 70
+npm run scan -- . --min-score 60
 ```
 
-### Use as a Reusable GitHub Action
-
-Any repository can run the CloudDeployX scanner in CI using `action.yml` to post a readiness summary directly in the GitHub Actions job summary:
+### 4. Use as a Reusable GitHub Action
+Add CloudDeployX to any repository's `.github/workflows/*.yml`:
 
 ```yaml
 - uses: actions/checkout@v4
@@ -118,12 +73,23 @@ Any repository can run the CloudDeployX scanner in CI using `action.yml` to post
     comment-pr: 'true'
 ```
 
-### Sample Output
+| Input / Output | Type | Description |
+|---|---|---|
+| `path` | Input | Directory to scan (default: `.`) |
+| `min-score` | Input | Minimum score `0–100` required to pass CI (default: `0`) |
+| `comment-pr` | Input | Post/update Markdown report on Pull Requests (default: `'true'`) |
+| `score` | Output | Overall readiness score (`0–100`) |
+| `best-role` | Output | Top recommended engineering role |
+
+---
+
+## Sample CLI Output
 
 ```text
 ▸ CloudDeployX Repo Readiness & Role-Fit Scanner
 ────────────────────────────────────────────────────────────────
-  Target: https://github.com/Attrivishal/CloudDeployX (56 files scanned)
+  Target: /Users/tozo/CloudDeployX (70 files scanned)
+  Stack:  Node.js, Docker, GitHub Actions
 
   CI/CD & Pipeline Security ................. 22/25
   Containerization .......................... 20/20
@@ -134,6 +100,7 @@ Any repository can run the CloudDeployX scanner in CI using `action.yml` to post
 ════════════════════════════════════════════════════════════════
   Overall Readiness: 71/100 [SOLID FOUNDATION]
   Best-Fit Role:     DevSecOps Engineer (86%)
+  Strongest alignment in DevSecOps Engineer based on detected CI/CD, container, and infrastructure signals.
 ════════════════════════════════════════════════════════════════
 
   Role-Fit Breakdown:
@@ -143,135 +110,81 @@ Any repository can run the CloudDeployX scanner in CI using `action.yml` to post
     Cloud / IaC Engineer .............. 48%
 ```
 
-## Learning Path
+---
 
-### 1. YAML Fundamentals
+## Repository Structure
 
-Practice files are located in `exercises/yaml-basics/`.
-
-The exercises progress through:
-
-- Basic key-value pairs
-- Nested objects
-- Lists
-- Lists of objects
-- Mixed data structures
-- Workflow-style YAML
-- Docker Compose-style configuration
-
-Use `docs/QUESTIONS.md` as the source of truth for each exercise requirement.
-
-### 2. GitHub Actions Practice
-
-Workflow practice files are located in `exercises/github-actions/`.
-
-The exercises cover:
-
-- Push and pull request triggers
-- Multiple jobs
-- Job dependencies with `needs`
-- Conditional execution with `if`
-- Manual workflows with `workflow_dispatch`
-- Working directories
-- Environment variables
-- Python and Node.js setup actions
-- Matrix strategies
-- Scheduled backups
-- Docker, npm publish, AWS S3, and CloudFront deployment patterns
-
-### 3. CI/CD Reference Material
-
-Use `docs/CICD-CHEAT-SHEET.md` as a quick reference for common GitHub Actions patterns. It includes examples for checkout, language setup, dependency installation, testing, Docker publishing, AWS deployment, secrets, artifacts, branch conditions, and matrix builds.
-
-## Automated Grader
-
-The grader is implemented in `src/grader/index.js`. It parses YAML files, validates expected structure, and prints a progress dashboard for both exercise sets.
-
-The grader checks:
-
-- Required YAML keys and values
-- YAML syntax validity
-- Expected nested structures
-- Required lists and list items
-- GitHub Actions trigger configuration
-- Required jobs, steps, dependencies, and matrix values
-
-Run it any time after editing exercises:
-
-```bash
-npm run grade
+```text
+.
+├── .github/
+│   └── workflows/
+│       ├── docker.yml          # Multi-platform Buildx build & SHA-tagged push
+│       ├── grade.yml           # CI: lint, unit tests, grader, scanner gate & Docker build check
+│       └── hello.yml           # Basic GitHub Actions example
+├── docs/
+│   ├── CICD-CHEAT-SHEET.md     # GitHub Actions and CI/CD reference guide
+│   ├── QUESTIONS.md            # Exercise syllabus and requirements
+│   └── SCANNER-BLUEPRINT.md    # Architecture & scoring design specification
+├── exercises/
+│   ├── github-actions/         # GitHub Actions workflow practice files
+│   └── yaml-basics/            # YAML syntax and data-structure exercises
+├── src/
+│   ├── public/
+│   │   └── index.html          # Web Playground UI
+│   ├── grader/
+│   │   └── index.js            # Automated YAML and workflow grader CLI
+│   ├── scanner/
+│   │   ├── detectors/          # cicd.js, docker.js, iac.js, observability.js, hygiene.js
+│   │   ├── index.js            # Scanner CLI & remote GitHub clone runner
+│   │   ├── reporter.js         # Terminal, Markdown, and JSON formatters
+│   │   ├── scoring.js          # Pillar scoring, stack detection & role-fit engine
+│   │   └── walker.js           # Safe recursive repository file walker
+│   └── app.js                  # HTTP server (/, /health, /api/scan)
+├── test/
+│   ├── app.test.js             # HTTP server, healthcheck & /api/scan tests
+│   ├── grader.test.js          # Grader unit tests
+│   └── scanner.test.js         # Scanner & secret-detection unit tests
+├── .dockerignore               # Docker build context exclusions
+├── action.yml                  # Reusable composite GitHub Action
+├── Dockerfile                  # Hardened node:20-alpine container (non-root USER, HEALTHCHECK)
+├── devbox.json                 # Local toolchain definition (with act support)
+├── eslint.config.js            # ESLint flat config
+└── package.json                # Scripts, CLI binaries, and dev dependencies
 ```
 
-For machine-readable JSON output (useful in CI or scripts):
+---
 
-```bash
-npm run grade -- --json
-```
+## Available npm Scripts
 
-## GitHub Actions Workflows
-
-This repository includes three workflow examples:
-
-| Workflow | Purpose |
+| Command | Purpose |
 |---|---|
-| `.github/workflows/grade.yml` | Runs linting, tests, and the exercise grader on push and pull request events. |
-| `.github/workflows/docker.yml` | Builds and pushes a Docker image to Docker Hub. |
-| `.github/workflows/hello.yml` | Demonstrates a simple push-triggered workflow. |
+| `npm start` | Starts the Web Playground & API server on port `3000` (or `PORT`). |
+| `npm run scan -- <target>` | Runs the Repo Readiness & Role-Fit Scanner on a local path or GitHub repo. |
+| `npm run grade` | Runs the YAML & GitHub Actions exercise grader (`--json` supported). |
+| `npm test` | Runs all unit tests with Node's native test runner (`node --test`). |
+| `npm run lint` | Runs ESLint across `src/` and `test/`. |
 
-The grading workflow is the main CI workflow. It validates the repository the same way a learner should validate locally before pushing changes.
+---
 
-## Running GitHub Actions Locally
+## Hardened Docker Usage
 
-If you use Devbox, enter the environment first:
-
-```bash
-devbox shell
-```
-
-Then use `act` to inspect or run workflows locally:
-
-```bash
-act -l
-act -n
-act push
-act -j grade
-```
-
-Docker must be running before using `act`.
-
-## Docker Usage
-
-Build the application image locally:
+Build and run the containerized Web Playground locally:
 
 ```bash
 docker build -t clouddeployx .
-```
-
-Run the container:
-
-```bash
 docker run --rm -p 3000:3000 clouddeployx
 ```
 
-Then open:
+Container hardening highlights:
+- `node:20-alpine` pinned base image with `git` for remote repository scanning
+- Production-only dependencies (`npm ci --omit=dev`) and `.dockerignore`
+- Non-root execution (`USER node`)
+- Built-in `HEALTHCHECK` probing `GET /health`
 
-```text
-http://localhost:3000
-```
+---
 
-## Recommended Workflow
+## Learning Lab (`exercises/` & Local CI)
 
-1. Read the exercise requirement in `docs/QUESTIONS.md`.
-2. Edit the matching file in `exercises/yaml-basics/` or `exercises/github-actions/`.
-3. Run `npm run grade`.
-4. Fix any syntax or structure feedback.
-5. Run `npm run lint` and `npm test`.
-6. Commit and push once the local checks are clean.
-
-## Project Goal
-
-CloudDeployX helps learners move from basic YAML syntax to practical CI/CD workflow authoring. By the end of the exercises, you should be comfortable reading, writing, debugging, and validating GitHub Actions workflows used in real deployment pipelines.
-
-
-
-........
+1. Read the exercise requirements in [docs/QUESTIONS.md](docs/QUESTIONS.md) and reference [docs/CICD-CHEAT-SHEET.md](docs/CICD-CHEAT-SHEET.md).
+2. Edit exercises in `exercises/yaml-basics/` or `exercises/github-actions/`.
+3. Validate locally with `npm run grade`, `npm run lint`, and `npm test` (or run workflows locally via `devbox shell` + `act`).
