@@ -41,6 +41,7 @@ function detectCicd(ctx) {
   let hasUnpinnedAction = false;
   let hasScriptInjection = false;
   let usesActions = false;
+  const deprecatedActions = new Set();
 
   for (const file of workflowFiles) {
     const content = ctx.read(file);
@@ -71,6 +72,9 @@ function detectCicd(ctx) {
               const ref = step.uses.split('@')[1];
               if (!ref || /^(main|master|head)$/i.test(ref)) {
                 hasUnpinnedAction = true;
+              }
+              if (/^actions\/(checkout|setup-node)@v[123]$/i.test(step.uses) || /^actions\/setup-python@v[1-4]$/i.test(step.uses)) {
+                deprecatedActions.add(step.uses);
               }
             }
             if (
@@ -142,6 +146,14 @@ function detectCicd(ctx) {
       points: 2,
       pillar: 'CI/CD',
       message: 'Avoid interpolating untrusted github.event.* values directly inside run: scripts'
+    });
+  }
+
+  if (deprecatedActions.size > 0) {
+    recommendations.push({
+      points: 1,
+      pillar: 'CI/CD',
+      message: `Upgrade deprecated GitHub Actions (${[...deprecatedActions].join(', ')}) to @v4+`
     });
   }
 

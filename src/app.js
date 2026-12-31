@@ -90,6 +90,21 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.url === '/metrics' && req.method === 'GET') {
+    const stats = getPublicStats();
+    const lines = [
+      '# HELP clouddeployx_scans_total Total repository scans performed',
+      '# TYPE clouddeployx_scans_total counter',
+      `clouddeployx_scans_total ${stats.totalScans}`,
+      '# HELP clouddeployx_process_uptime_seconds Process uptime in seconds',
+      '# TYPE clouddeployx_process_uptime_seconds gauge',
+      `clouddeployx_process_uptime_seconds ${process.uptime().toFixed(2)}`
+    ];
+    res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8' });
+    res.end(`${lines.join('\n')}\n`);
+    return;
+  }
+
   if (req.url === '/api/stats' && req.method === 'GET') {
     sendJson(res, 200, getPublicStats());
     return;

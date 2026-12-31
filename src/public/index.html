@@ -851,6 +851,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="copyBulletsBtn" type="button" class="btn-secondary">Copy Bullets</button>
             <button id="copyReportBtn" type="button" class="btn-secondary">Copy Markdown Report</button>
+            <button id="downloadReportBtn" type="button" class="btn-secondary">Download .md</button>
           </div>
         </div>
         <ul id="bullets" class="list-clean"></ul>
@@ -908,6 +909,7 @@
     const results = document.getElementById('results');
     const copyBulletsBtn = document.getElementById('copyBulletsBtn');
     const copyReportBtn = document.getElementById('copyReportBtn');
+    const downloadReportBtn = document.getElementById('downloadReportBtn');
     const refreshStatsBtn = document.getElementById('refreshStatsBtn');
     const themeToggle = document.getElementById('themeToggle');
 
@@ -1073,10 +1075,8 @@
       setTimeout(() => { copyBulletsBtn.textContent = 'Copy Bullets'; }, 1500);
     });
 
-    copyReportBtn.addEventListener('click', async () => {
-      if (!lastReportData) return;
-      const d = lastReportData;
-      const md = [
+    function buildMarkdownReport(d) {
+      return [
         '# CloudDeployX Repo Readiness Report',
         `- **Target:** \`${d.target}\` (${d.fileCount} files)`,
         `- **Score:** **${d.totalScore}/${d.maxScore}** (\`${d.rating}\`)`,
@@ -1088,9 +1088,26 @@
         '## Top Recommendations',
         ...d.recommendations.slice(0, 6).map((r) => `- [+${r.points} pts] ${r.message}`)
       ].join('\n');
-      await navigator.clipboard.writeText(md);
+    }
+
+    copyReportBtn.addEventListener('click', async () => {
+      if (!lastReportData) return;
+      await navigator.clipboard.writeText(buildMarkdownReport(lastReportData));
       copyReportBtn.textContent = 'Copied!';
       setTimeout(() => { copyReportBtn.textContent = 'Copy Markdown Report'; }, 1500);
+    });
+
+    downloadReportBtn.addEventListener('click', () => {
+      if (!lastReportData) return;
+      const blob = new Blob([buildMarkdownReport(lastReportData)], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'READINESS-REPORT.md';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     });
 
     refreshStatsBtn.addEventListener('click', loadCommunityStats);

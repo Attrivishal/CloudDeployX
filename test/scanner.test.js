@@ -121,6 +121,21 @@ test('CloudDeployX Repo Readiness Scanner', async (t) => {
     }
   });
 
+  await t.test('flags deprecated GitHub Actions versions in workflows', () => {
+    const dir = createTempRepo({
+      '.github/workflows/ci.yml': 'on: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v2\n      - run: npm test\n'
+    });
+    try {
+      const report = scanRepository(dir);
+      assert.ok(
+        report.recommendations.some((r) => r.message.includes('actions/checkout@v2')),
+        'Expected deprecated action recommendation'
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   await t.test('scans CloudDeployX itself without errors', () => {
     const report = scanRepository(path.resolve(__dirname, '..'));
     assert.ok(report.totalScore >= 60);

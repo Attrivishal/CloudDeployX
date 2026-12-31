@@ -58,6 +58,14 @@ test('CloudDeployX server test suite', async (t) => {
     assert.strictEqual(typeof body.uptime, 'number');
   });
 
+  await t.test('GET /metrics returns Prometheus metrics text', async () => {
+    const res = await request('GET', '/metrics');
+    assert.strictEqual(res.statusCode, 200);
+    assert.match(res.headers['content-type'], /text\/plain/);
+    assert.match(res.body, /clouddeployx_scans_total/);
+    assert.match(res.body, /clouddeployx_process_uptime_seconds/);
+  });
+
   await t.test('GET /api/stats returns scan activity summary', async () => {
     const res = await request('GET', '/api/stats');
     assert.strictEqual(res.statusCode, 200);
