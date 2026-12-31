@@ -103,6 +103,10 @@ test('CloudDeployX Repo Readiness Scanner', async (t) => {
 
     assert.strictEqual(isRemoteTarget('https://github.com/Attrivishal/CloudDeployX'), true);
     assert.strictEqual(isRemoteTarget('Attrivishal/CloudDeployX'), true);
+    assert.strictEqual(isRemoteTarget('http://127.0.0.1:8080/repo'), false);
+    assert.strictEqual(isRemoteTarget('http://169.254.169.254/latest/meta-data'), false);
+    assert.strictEqual(isRemoteTarget('https://evil.example.com/owner/repo'), false);
+    assert.strictEqual(isRemoteTarget('git@github.com:owner/repo.git'), false);
     assert.strictEqual(isRemoteTarget('.'), false);
     assert.strictEqual(isRemoteTarget('exercises/yaml-basics'), false);
     assert.strictEqual(normalizeRemoteUrl('Attrivishal/CloudDeployX'), 'https://github.com/Attrivishal/CloudDeployX.git');

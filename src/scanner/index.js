@@ -8,22 +8,32 @@ const { formatTerminal, formatMarkdown, formatJson, formatCompareTerminal } = re
 
 // CLI entry point for CloudDeployX Repo Readiness Scanner.
 // Supports local directories, GitHub URLs, and owner/repo slugs without manual cloning.
+const GITHUB_HTTPS_RE = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(\.git)?\/?$/i;
+const GITHUB_SLUG_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
 function isRemoteTarget(target) {
-  // Explicit URLs are always remote; existing local paths take precedence over owner/repo slugs.
-  if (/^(https?:\/\/|git@|ssh:\/\/)/i.test(target)) {
+  // Strictly allowlist public GitHub HTTPS URLs or owner/repo slugs to prevent SSRF.
+  if (GITHUB_HTTPS_RE.test(target)) {
     return true;
+  }
+  if (/^(https?:\/\/|git@|ssh:\/\/|file:\/\/)/i.test(target)) {
+    return false;
   }
   if (fs.existsSync(target)) {
     return false;
   }
-  return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(target);
+  return GITHUB_SLUG_RE.test(target);
 }
 
 function normalizeRemoteUrl(target) {
-  if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(target)) {
+  if (GITHUB_SLUG_RE.test(target)) {
     return `https://github.com/${target}.git`;
   }
-  return target;
+  const match = target.match(GITHUB_HTTPS_RE);
+  if (match) {
+    return `https://github.com/${match[1]}/${match[2]}.git`;
+  }
+  throw new Error('Only public GitHub HTTPS URLs (https://github.com/owner/repo) or owner/repo slugs are allowed');
 }
 
 function parseArgs(argv) {
@@ -81,8 +91,13 @@ function runScan(target) {
   const repoUrl = normalizeRemoteUrl(target);
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clouddeployx-remote-'));
   try {
-    execFileSync('git', ['clone', '--depth', '1', '--quiet', repoUrl, tmpDir], {
-      stdio: 'pipe'
+    execFileSync('git', ['clone', '--depth', '1', '--quiet', '--', repoUrl, tmpDir], {
+      stdio: 'pipe',
+      timeout: 30000,
+      env: {
+        PATH: process.env.PATH,
+        GIT_TERMINAL_PROMPT: '0'
+      }
     });
     const report = scanRepository(tmpDir);
     report.target = repoUrl;

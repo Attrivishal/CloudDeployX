@@ -18,8 +18,10 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
-  "devDependencies": {
-    "eslint": "^9.1.0",
+  "dependencies": {
     "yaml": "^2.4.5"
+  },
+  "devDependencies": {
+    "eslint": "^9.1.0"
   }
 }
