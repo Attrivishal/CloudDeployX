@@ -1,11 +1,8 @@
 import crypto from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
-import {
-  analyzeRepositoryToEvidence,
-  cloneGithubRepoShallow,
-  parseGithubRepoUrl
-} from '@roleready/technical-analyzer';
+import { parseGithubRepoUrl } from '@roleready/technical-analyzer';
+import type { RepoAnalysisQueue } from '../jobs/types.js';
 import { authenticate } from '../middleware/auth.js';
 import type { RepositoryStore, StoredRepositoryRecord } from '../repositories/types.js';
 
@@ -15,7 +12,8 @@ const CreateRepoSchema = z.object({
 
 export function createRepositoriesRouter(
   sessionSecret: string,
-  repoStore: RepositoryStore
+  repoStore: RepositoryStore,
+  repoQueue: RepoAnalysisQueue
 ): Router {
   const router = Router();
 
@@ -110,6 +108,8 @@ export function createRepositoriesRouter(
         evidence: [],
         languages: [],
         fileCount: 0,
+        lastJobId: null,
+        analysisStartedAt: null,
         createdAt: new Date().toISOString(),
         lastAnalyzedAt: null
       };
@@ -160,49 +160,31 @@ export function createRepositoriesRouter(
       if (!record) return;
 
       const runValidators = Boolean(req.body?.runValidators);
-      record.status = 'queued';
-      record.errorMessage = null;
-      await repoStore.update(record);
-
-      // Schedule non-blocking background analysis (BullMQ migration is tracked separately).
-      setImmediate(async () => {
-        record.status = 'processing';
-        await repoStore.update(record).catch(() => undefined);
-        let cleanup: (() => void) | null = null;
-        try {
-          const cloned = cloneGithubRepoShallow({
-            owner: record.owner,
-            repo: record.name,
-            cloneUrl: record.cloneUrl,
-            htmlUrl: record.url
-          });
-          cleanup = cloned.cleanup;
-          const { report, evidence } = analyzeRepositoryToEvidence(
-            cloned.tmpDir,
-            `${record.owner}/${record.name}`,
-            { runValidators }
-          );
-          record.findings = report.findings;
-          record.evidence = evidence;
-          record.languages = report.languages;
-          record.fileCount = report.fileCount;
-          record.lastAnalyzedAt = new Date().toISOString();
-          record.status = 'completed';
-          await repoStore.update(record);
-        } catch (err) {
-          record.status = 'failed';
-          record.errorMessage = err instanceof Error ? err.message : 'Repository analysis failed.';
-          await repoStore.update(record).catch(() => undefined);
-        } finally {
-          if (cleanup) cleanup();
-        }
+      const { jobId, duplicate } = await repoQueue.enqueue({
+        repositoryId: record.id,
+        ownerUserId: record.ownerUserId,
+        runValidators
       });
+
+      if (!duplicate) {
+        await repoStore.update({
+          ...record,
+          status: 'queued',
+          errorMessage: null,
+          lastJobId: jobId
+        });
+      }
 
       res.status(202).json({
         success: true,
         data: {
           id: record.id,
-          status: record.status
+          status: duplicate ? record.status : 'queued',
+          jobId,
+          duplicate
+        },
+        meta: {
+          queueMode: repoQueue.mode
         }
       });
     } catch (err) {
@@ -219,6 +201,7 @@ export function createRepositoriesRouter(
         data: {
           id: record.id,
           status: record.status,
+          lastJobId: record.lastJobId ?? null,
           errorMessage: record.errorMessage,
           lastAnalyzedAt: record.lastAnalyzedAt
         }

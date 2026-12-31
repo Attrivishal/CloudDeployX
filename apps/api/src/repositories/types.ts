@@ -32,6 +32,8 @@ export interface StoredRepositoryRecord {
   evidence: EvidenceItem[];
   languages: string[];
   fileCount: number;
+  lastJobId?: string | null;
+  analysisStartedAt?: string | null;
   createdAt: string;
   lastAnalyzedAt: string | null;
 }
@@ -76,6 +78,13 @@ export interface RepositoryStore {
   findById(id: string): Promise<StoredRepositoryRecord | null>;
   listByUser(userId: string): Promise<StoredRepositoryRecord[]>;
   update(record: StoredRepositoryRecord): Promise<StoredRepositoryRecord>;
+  markProcessingIfOwned(
+    id: string,
+    ownerUserId: string,
+    jobId: string,
+    startedAtIso: string
+  ): Promise<StoredRepositoryRecord | null>;
+  findStaleProcessing(olderThanIso: string): Promise<StoredRepositoryRecord[]>;
 }
 
 export interface ResumeRepository {

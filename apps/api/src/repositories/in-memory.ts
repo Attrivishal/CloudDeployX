@@ -54,8 +54,12 @@ export function createInMemoryRepositories(): AppRepositories {
 
   const repositories: RepositoryStore = {
     async create(record) {
-      repoMap.set(record.id, record);
-      return record;
+      repoMap.set(record.id, {
+        ...record,
+        lastJobId: record.lastJobId ?? null,
+        analysisStartedAt: record.analysisStartedAt ?? null
+      });
+      return repoMap.get(record.id)!;
     },
     async findById(id) {
       return repoMap.get(id) || null;
@@ -68,6 +72,29 @@ export function createInMemoryRepositories(): AppRepositories {
     async update(record) {
       repoMap.set(record.id, record);
       return record;
+    },
+    async markProcessingIfOwned(id, ownerUserId, jobId, startedAtIso) {
+      const existing = repoMap.get(id);
+      if (!existing || existing.ownerUserId !== ownerUserId) return null;
+      const updated: StoredRepositoryRecord = {
+        ...existing,
+        status: 'processing',
+        lastJobId: jobId,
+        errorMessage: null,
+        analysisStartedAt: startedAtIso
+      };
+      repoMap.set(id, updated);
+      return updated;
+    },
+    async findStaleProcessing(olderThanIso) {
+      const cutoff = new Date(olderThanIso).getTime();
+      return [...repoMap.values()].filter(
+        (r) =>
+          r.status === 'processing' &&
+          r.analysisStartedAt !== null &&
+          r.analysisStartedAt !== undefined &&
+          new Date(r.analysisStartedAt).getTime() < cutoff
+      );
     }
   };
 

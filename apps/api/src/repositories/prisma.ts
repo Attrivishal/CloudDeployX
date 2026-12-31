@@ -346,9 +346,19 @@ export function createPrismaRepositories(databaseUrl: string): PrismaAppReposito
     errorMessage: string | null;
     languages: string[];
     fileCount: number;
+    findingsJson: Prisma.JsonValue;
+    evidenceJson: Prisma.JsonValue;
+    lastJobId: string | null;
+    analysisStartedAt: Date | null;
     createdAt: Date;
     lastScannedAt: Date | null;
   }): StoredRepositoryRecord {
+    const findings = Array.isArray(row.findingsJson)
+      ? (row.findingsJson as unknown as StoredRepositoryRecord['findings'])
+      : [];
+    const evidence = Array.isArray(row.evidenceJson)
+      ? (row.evidenceJson as unknown as StoredRepositoryRecord['evidence'])
+      : [];
     return {
       id: row.id,
       ownerUserId: row.userId,
@@ -358,10 +368,12 @@ export function createPrismaRepositories(databaseUrl: string): PrismaAppReposito
       cloneUrl: `${row.url.replace(/\.git$/, '')}.git`,
       status: row.status as StoredRepositoryRecord['status'],
       errorMessage: row.errorMessage,
-      findings: [],
-      evidence: [],
+      findings,
+      evidence,
       languages: row.languages,
       fileCount: row.fileCount,
+      lastJobId: row.lastJobId,
+      analysisStartedAt: row.analysisStartedAt ? row.analysisStartedAt.toISOString() : null,
       createdAt: row.createdAt.toISOString(),
       lastAnalyzedAt: row.lastScannedAt ? row.lastScannedAt.toISOString() : null
     };
@@ -379,7 +391,11 @@ export function createPrismaRepositories(databaseUrl: string): PrismaAppReposito
           status: record.status,
           errorMessage: record.errorMessage,
           languages: record.languages,
-          fileCount: record.fileCount
+          fileCount: record.fileCount,
+          findingsJson: record.findings as unknown as Prisma.InputJsonValue,
+          evidenceJson: record.evidence as unknown as Prisma.InputJsonValue,
+          lastJobId: record.lastJobId ?? null,
+          analysisStartedAt: record.analysisStartedAt ? new Date(record.analysisStartedAt) : null
         }
       });
       return mapRepoRow(row);
@@ -406,10 +422,39 @@ export function createPrismaRepositories(databaseUrl: string): PrismaAppReposito
           errorMessage: record.errorMessage,
           languages: record.languages,
           fileCount: record.fileCount,
+          findingsJson: record.findings as unknown as Prisma.InputJsonValue,
+          evidenceJson: record.evidence as unknown as Prisma.InputJsonValue,
+          lastJobId: record.lastJobId ?? null,
+          analysisStartedAt: record.analysisStartedAt ? new Date(record.analysisStartedAt) : null,
           lastScannedAt: record.lastAnalyzedAt ? new Date(record.lastAnalyzedAt) : null
         }
       });
       return mapRepoRow(row);
+    },
+
+    async markProcessingIfOwned(id, ownerUserId, jobId, startedAtIso) {
+      const updated = await prisma.repository.updateMany({
+        where: { id, userId: ownerUserId },
+        data: {
+          status: 'processing',
+          lastJobId: jobId,
+          errorMessage: null,
+          analysisStartedAt: new Date(startedAtIso)
+        }
+      });
+      if (updated.count === 0) return null;
+      const row = await prisma.repository.findUnique({ where: { id } });
+      return row ? mapRepoRow(row) : null;
+    },
+
+    async findStaleProcessing(olderThanIso) {
+      const rows = await prisma.repository.findMany({
+        where: {
+          status: 'processing',
+          analysisStartedAt: { lt: new Date(olderThanIso) }
+        }
+      });
+      return rows.map(mapRepoRow);
     }
   };
 

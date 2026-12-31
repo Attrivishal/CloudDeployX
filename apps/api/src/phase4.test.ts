@@ -10,6 +10,8 @@ import {
 } from '@roleready/technical-analyzer';
 import { evaluateAssessment } from '@roleready/assessment-engine';
 import { createApp } from './index.js';
+import { createInMemoryRepoAnalysisQueue } from './jobs/repo-analysis-queue.js';
+import { createInMemoryRepositories } from './repositories/index.js';
 
 const DATA_DIR = path.resolve(process.cwd(), '../../data');
 
@@ -25,7 +27,12 @@ function makeFixture(files: Record<string, string>): string {
 
 describe('Phase 4: Technical Analyzer & GitHub Integration', () => {
   const tmpStorage = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-p4-up-'));
-  const { app, roles, taxonomy } = createApp({ dataDir: DATA_DIR, storageDir: tmpStorage });
+  const { app, roles, taxonomy } = createApp({
+    dataDir: DATA_DIR,
+    storageDir: tmpStorage,
+    repos: createInMemoryRepositories(),
+    repoQueue: createInMemoryRepoAnalysisQueue()
+  });
   const skillNames = Object.fromEntries(taxonomy.skills.map((s) => [s.skill_id, s.name]));
 
   it('strictly allowlists GitHub HTTPS URLs and rejects SSRF targets', () => {

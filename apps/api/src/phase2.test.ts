@@ -14,6 +14,8 @@ import {
   validateResumeBuffer
 } from '@roleready/resume-engine';
 import { createApp } from './index.js';
+import { createInMemoryRepoAnalysisQueue } from './jobs/repo-analysis-queue.js';
+import { createInMemoryRepositories } from './repositories/index.js';
 
 const DATA_DIR = path.resolve(process.cwd(), '../../data');
 
@@ -21,7 +23,9 @@ describe('Phase 2: Role & Resume Intelligence', () => {
   const tmpStorage = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-uploads-'));
   const { app, roles, taxonomy } = createApp({
     dataDir: DATA_DIR,
-    storageDir: tmpStorage
+    storageDir: tmpStorage,
+    repos: createInMemoryRepositories(),
+    repoQueue: createInMemoryRepoAnalysisQueue()
   });
 
   it('loads versioned provisional roles across all 4 domains with separate AWS/Azure/GCP', () => {

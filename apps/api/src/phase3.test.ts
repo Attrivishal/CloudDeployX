@@ -10,6 +10,8 @@ import {
 } from '@roleready/assessment-engine';
 import { analyzeResumeText } from '@roleready/resume-engine';
 import { createApp } from './index.js';
+import { createInMemoryRepoAnalysisQueue } from './jobs/repo-analysis-queue.js';
+import { createInMemoryRepositories } from './repositories/index.js';
 
 const DATA_DIR = path.resolve(process.cwd(), '../../data');
 
@@ -29,7 +31,12 @@ function ev(overrides: Partial<EvidenceItem> & { skillId: string }): EvidenceIte
 
 describe('Phase 3: Assessment Engine', () => {
   const tmpStorage = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-p3-'));
-  const { app, roles, taxonomy } = createApp({ dataDir: DATA_DIR, storageDir: tmpStorage });
+  const { app, roles, taxonomy } = createApp({
+    dataDir: DATA_DIR,
+    storageDir: tmpStorage,
+    repos: createInMemoryRepositories(),
+    repoQueue: createInMemoryRepoAnalysisQueue()
+  });
   const devopsRole = roles.find((r) => r.role_id === 'junior-devops-engineer')!;
   const skillNames = Object.fromEntries(taxonomy.skills.map((s) => [s.skill_id, s.name]));
 

@@ -5,6 +5,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { loadRoleCatalogue, loadSkillTaxonomy } from '@roleready/role-engine';
 import { loadEnv } from './config/env.js';
+import { createRepoAnalysisQueue } from './jobs/repo-analysis-queue.js';
+import type { RepoAnalysisQueue } from './jobs/types.js';
 import { apiRateLimiter, errorHandler } from './middleware/security.js';
 import { createRepositories, type AppRepositories } from './repositories/index.js';
 import { createHealthRouter } from './routes/health.js';
@@ -23,13 +25,15 @@ export interface CreateAppOptions {
   dataDir?: string;
   storageDir?: string;
   repos?: AppRepositories;
+  repoQueue?: RepoAnalysisQueue;
 }
 
 export function createApp(options: CreateAppOptions = {}) {
   const env = loadEnv();
 
-  // Fail closed in production if PostgreSQL is not configured.
+  // Fail closed in production if PostgreSQL or Redis is not configured.
   const repos = options.repos || createRepositories(env.NODE_ENV, env.DATABASE_URL);
+  const repoQueue = options.repoQueue || createRepoAnalysisQueue(env.NODE_ENV, env.REDIS_URL);
 
   const dataDir = options.dataDir || DEFAULT_DATA_DIR;
   const storageDir = options.storageDir || process.env.LOCAL_STORAGE_DIR || DEFAULT_STORAGE_DIR;
@@ -59,7 +63,10 @@ export function createApp(options: CreateAppOptions = {}) {
     '/api/v1/assessments',
     createAssessmentsRouter(roles, taxonomy, env.SESSION_SECRET, repos.assessments, repos.mode)
   );
-  app.use('/api/v1/repositories', createRepositoriesRouter(env.SESSION_SECRET, repos.repositories));
+  app.use(
+    '/api/v1/repositories',
+    createRepositoriesRouter(env.SESSION_SECRET, repos.repositories, repoQueue)
+  );
 
   app.get('/metrics', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
@@ -73,12 +80,12 @@ export function createApp(options: CreateAppOptions = {}) {
   });
 
   app.use(errorHandler);
-  return { app, env, roles, taxonomy, repos };
+  return { app, env, roles, taxonomy, repos, repoQueue };
 }
 
 const isMain = process.argv[1] && (process.argv[1].endsWith('index.js') || process.argv[1].endsWith('index.ts'));
 if (isMain) {
-  const { app, env, roles, repos } = createApp();
+  const { app, env, roles, repos, repoQueue } = createApp();
   const server = app.listen(env.PORT, () => {
     console.log(
       JSON.stringify({
@@ -87,6 +94,7 @@ if (isMain) {
         port: env.PORT,
         rolesLoaded: roles.length,
         databaseMode: repos.mode,
+        queueMode: repoQueue.mode,
         timestamp: new Date().toISOString()
       })
     );
@@ -95,6 +103,7 @@ if (isMain) {
   const shutdown = (signal: string) => {
     console.log(JSON.stringify({ level: 'info', event: 'shutdown_started', signal, timestamp: new Date().toISOString() }));
     server.close(async () => {
+      await repoQueue.close().catch(() => undefined);
       if (repos.disconnect) {
         await repos.disconnect().catch(() => undefined);
       }
