@@ -97,7 +97,7 @@ export const ApiResponseSchema = <T extends z.ZodTypeAny>(dataSchema: T) =>
         details: z.unknown().optional()
       })
       .optional(),
-    meta: z.record(z.unknown()).optional()
+    meta: z.record(z.string(), z.unknown()).optional()
   });
 
 export const REALITY_CHECK_DISCLAIMER =

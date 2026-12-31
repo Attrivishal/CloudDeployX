@@ -1,13 +1,18 @@
-# Dependency Vulnerability Audit (Phase 2)
+# Dependency Vulnerability Audit (Post-Option D)
 
-## Resolved via Non-Breaking `npm audit fix`
-- **`brace-expansion`** (High) — patched
-- **`cross-spawn`** (Critical) — patched
-- **`js-yaml`** (High) — patched
+## Production Runtime Dependencies (`npm audit --omit=dev`)
+**Result: `found 0 vulnerabilities`**
 
-## Remaining (Major Version Breaking Changes — Intentionally Not Force-Upgraded)
-| Package | Severity | Reason Deferred | Active Mitigation |
+### Resolved Upgrades
+| Package | Previous | Upgraded To | Status |
 |---|---|---|---|
-| `zod` (`<4.6.6`) | High | Fix requires major bump to `zod@4.6.7` | API enforces `express.json({ limit: '1mb' })` and bounded `.max()` lengths on Zod schemas |
-| `react-router` / `react-router-dom` (`6.x`) | High | Fix requires major bump to `react-router-dom@7.18.8` | No SSR hydration used; no user-controlled redirect paths passed to `<Link>` or `useNavigate` |
-| `esbuild` / `vite` (`<=6.4.5`) | Moderate | Dev-server only; fix requires major bump to `vite@8.4.6` | Vite dev server is never exposed in production builds |
+| `brace-expansion` | vulnerable | patched via `npm audit fix` | **FIXED** |
+| `cross-spawn` | vulnerable | patched via `npm audit fix` | **FIXED** |
+| `js-yaml` | vulnerable | patched via `npm audit fix` | **FIXED** |
+| `multer` | `1.x` (deprecated) | `^2.0.2` | **FIXED** |
+| `react-router-dom` / `react-router` | `^6.27.0` | `^7.18.8` | **FIXED** |
+| `zod` | `^3.23.8` | `^4.6.7` (`z.record(z.string(), z.unknown())`) | **FIXED** |
+
+## Remaining Dev/Test-Only Advisories (Not Shipped in Production)
+- `vite <=6.4.5` / `esbuild <=0.24.2` (dev build tooling only; fix requires `vite@8.4.6`).
+- `vitest <=4.1.10` / `tinypool` / `@vitest/mocker` / `vite-node` (test runner only; fix requires `vitest@5.1.2`).
