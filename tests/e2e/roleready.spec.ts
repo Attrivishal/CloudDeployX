@@ -295,4 +295,44 @@ test.describe('RoleReady Live End-to-End Journeys', () => {
     expect(body.meta.jobDescriptionId).toBe(body.data.jobDescriptionId);
     await expect(page.getByText('Overall Readiness')).toBeVisible();
   });
+
+  test('Resume-only candidate journey includes real resume evidence without marking skills demonstrated', async ({
+    page
+  }) => {
+    const email = uniqueEmail('resume-only');
+    await page.goto('/auth');
+    await page.getByLabel('Full Name').fill('E2E Resume Only');
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill('strong-e2e-password-123');
+    await page.getByRole('button', { name: 'Create Account' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    // Upload real PDF resume (0 repositories submitted)
+    await page.getByRole('link', { name: 'Resume', exact: true }).click();
+    const fixturePath = path.resolve(process.cwd(), 'tests/e2e/fixtures/valid-resume.pdf');
+    await page.getByLabel('Resume file').setInputFiles(fixturePath);
+    await page.getByRole('button', { name: 'Upload & Analyze' }).click();
+    await expect(page.getByText(/Analyzed valid-resume\.pdf/i)).toBeVisible();
+
+    // Run Dashboard assessment and inspect real resume-backed response
+    await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
+    await page.getByLabel('Target role').selectOption('junior-devops-engineer');
+
+    const [assessResponse] = await Promise.all([
+      page.waitForResponse(
+        (res) => res.url().includes('/api/v1/assessments') && res.request().method() === 'POST'
+      ),
+      page.getByRole('button', { name: 'Run Assessment' }).click()
+    ]);
+    expect(assessResponse.status()).toBe(201);
+    const payload = await assessResponse.json();
+
+    expect(payload.data.overallScore).toBeGreaterThan(0);
+    // Resume-derived evidence must NEVER mark a skill as independently demonstrated
+    const demonstrated = payload.data.findings.filter((f: { status: string }) => f.status === 'demonstrated');
+    expect(demonstrated.length).toBe(0);
+
+    await expect(page.getByText(/0 completed repositories and 1 resume/i)).toBeVisible();
+    await expect(page.getByText(/not equivalent to independent practical validation/i)).toBeVisible();
+  });
 });

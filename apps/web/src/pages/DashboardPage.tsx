@@ -21,6 +21,7 @@ import {
   type AssessmentSummary,
   type JobDescriptionRecord,
   type RepoSummary,
+  type ResumeSummary,
   type RoleSummary
 } from '../services/api';
 
@@ -40,8 +41,22 @@ interface RepoFindingsPayload {
   evidence: ApiEvidenceItem[];
 }
 
+interface ResumeAnalysisPayload {
+  resumeId: string;
+  originalName: string;
+  skills: Array<{
+    skillId: string;
+    skillName: string;
+    evidenceKind: 'explicit_evidence' | 'claimed_unverified' | 'inferred';
+    foundInSections: string[];
+    supportingExcerpts: string[];
+  }>;
+}
+
 interface EvidenceSummaryState {
   reposAnalyzed: number;
+  resumesAnalyzed: number;
+  failedResumes: number;
   evidenceCount: number;
   sources: string[];
 }
@@ -92,26 +107,86 @@ export default function DashboardPage() {
     setError(null);
     setCreating(true);
     try {
-      // Aggregate ONLY real persisted evidence from the authenticated candidate's completed repositories.
-      const repos = await apiFetch<RepoSummary[]>('/api/v1/repositories');
+      // Aggregate ONLY real persisted evidence from the authenticated candidate's
+      // completed repositories and uploaded resumes (never fabricate sample evidence).
+      const [repos, resumes] = await Promise.all([
+        apiFetch<RepoSummary[]>('/api/v1/repositories'),
+        apiFetch<ResumeSummary[]>('/api/v1/resumes')
+      ]);
       const completedRepos = repos.filter((r) => r.status === 'completed');
 
       const deduped = new Map<string, ApiEvidenceItem>();
+      const addItem = (item: ApiEvidenceItem) => {
+        const key = `${item.skillId}|${item.source}|${item.location}|${item.validationResult}`;
+        if (!deduped.has(key)) {
+          deduped.set(key, {
+            skillId: item.skillId,
+            source: item.source,
+            location: item.location,
+            excerpt: (item.excerpt || '').slice(0, 1000),
+            validationMethod: item.validationMethod ?? null,
+            validationResult: item.validationResult,
+            strength: item.strength
+          });
+        }
+      };
+
       for (const repo of completedRepos) {
         const payload = await apiFetch<RepoFindingsPayload>(`/api/v1/repositories/${repo.id}/findings`);
         for (const item of payload.evidence || []) {
-          const key = `${item.skillId}|${item.source}|${item.location}|${item.validationResult}`;
-          if (!deduped.has(key)) {
-            deduped.set(key, {
-              skillId: item.skillId,
-              source: item.source,
-              location: item.location,
-              excerpt: (item.excerpt || '').slice(0, 1000),
-              validationMethod: item.validationMethod ?? null,
-              validationResult: item.validationResult,
-              strength: item.strength
-            });
+          addItem(item);
+        }
+      }
+
+      let resumesAnalyzed = 0;
+      let failedResumes = 0;
+      for (const resume of resumes) {
+        try {
+          const analysis = await apiFetch<ResumeAnalysisPayload>(
+            `/api/v1/resumes/${resume.id}/analyze`,
+            { method: 'POST' }
+          );
+          resumesAnalyzed += 1;
+          for (const skill of analysis.skills || []) {
+            const sections = skill.foundInSections.join(',') || 'other';
+            const rawExcerpt = skill.supportingExcerpts[0] || '';
+            if (skill.evidenceKind === 'explicit_evidence') {
+              // Resume project/experience mention: at most partially_demonstrated (never demonstrated).
+              addItem({
+                skillId: skill.skillId,
+                source: 'resume',
+                location: `resume:${analysis.originalName}:${sections}`,
+                excerpt: rawExcerpt,
+                validationMethod: 'resume_section_extraction',
+                validationResult: 'not_applicable',
+                strength: 'explicit'
+              });
+            } else if (skill.evidenceKind === 'inferred') {
+              // Inferred match retains explicit inferred marker and stays claimed (unverified).
+              addItem({
+                skillId: skill.skillId,
+                source: 'user_claim',
+                location: `resume_inferred:${analysis.originalName}:${sections}`,
+                excerpt: `[inferred] ${rawExcerpt}`.trim(),
+                validationMethod: 'resume_inferred_match',
+                validationResult: 'not_applicable',
+                strength: 'claimed'
+              });
+            } else {
+              // Skills-list only mention stays claimed_unverified.
+              addItem({
+                skillId: skill.skillId,
+                source: 'user_claim',
+                location: `resume:${analysis.originalName}:${sections}`,
+                excerpt: rawExcerpt,
+                validationMethod: 'resume_section_extraction',
+                validationResult: 'not_applicable',
+                strength: 'claimed'
+              });
+            }
           }
+        } catch {
+          failedResumes += 1;
         }
       }
 
@@ -129,6 +204,8 @@ export default function DashboardPage() {
 
       setEvidenceSummary({
         reposAnalyzed: completedRepos.length,
+        resumesAnalyzed,
+        failedResumes,
         evidenceCount: collectedEvidence.length,
         sources
       });
@@ -228,10 +305,17 @@ export default function DashboardPage() {
         {evidenceSummary && (
           <div className="mt-3 rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-300">
             Evidence included: <strong>{evidenceSummary.evidenceCount}</strong> item(s) from{' '}
-            <strong>{evidenceSummary.reposAnalyzed}</strong> completed repositor{evidenceSummary.reposAnalyzed === 1 ? 'y' : 'ies'}
+            <strong>{evidenceSummary.reposAnalyzed}</strong> completed repositor{evidenceSummary.reposAnalyzed === 1 ? 'y' : 'ies'} and{' '}
+            <strong>{evidenceSummary.resumesAnalyzed}</strong> resume{evidenceSummary.resumesAnalyzed === 1 ? '' : 's'}
             {evidenceSummary.sources.length > 0
               ? ` (sources: ${evidenceSummary.sources.join(', ')}).`
-              : '. No completed repository evidence found yet — missing evidence is reported as not_assessed.'}
+              : '. No candidate evidence found yet — missing evidence is reported as not_assessed.'}
+            {evidenceSummary.failedResumes > 0 && (
+              <span className="ml-1 text-amber-300">
+                ({evidenceSummary.failedResumes} resume analysis failed and was skipped.)
+              </span>
+            )}{' '}
+            Resume-derived evidence is not equivalent to independent practical validation.
           </div>
         )}
       </form>
