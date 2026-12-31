@@ -46,6 +46,12 @@ Thumbs.db
 docker-compose.override.yml
 compose.override.yml
 
+# Terraform local state and cache
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
 # Python cache files used by practice scripts
 __pycache__/
 *.py[cod]

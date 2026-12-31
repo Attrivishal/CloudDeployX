@@ -1,0 +1,5 @@
+aws_region       = "us-east-1"
+environment      = "prod"
+image_identifier = "public.ecr.aws/docker/library/node:20-alpine"
+cpu              = "1024"
+memory           = "2048"

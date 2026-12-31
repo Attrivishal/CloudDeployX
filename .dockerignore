@@ -9,6 +9,8 @@ scripts/
 exercises/
 docs/
 data/
+infra/
+docker-compose.yml
 *.md
 *.html
 *.m

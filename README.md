@@ -120,7 +120,8 @@ Add CloudDeployX to any repository's `.github/workflows/*.yml`:
 │   └── workflows/
 │       ├── docker.yml          # Multi-platform Buildx build & SHA-tagged push
 │       ├── grade.yml           # CI: lint, unit tests, grader, scanner gate & Docker build check
-│       └── hello.yml           # Basic GitHub Actions example
+│       ├── hello.yml           # Basic GitHub Actions example
+│       └── terraform.yml       # Terraform fmt & validate CI workflow
 ├── docs/
 │   ├── CICD-CHEAT-SHEET.md     # GitHub Actions and CI/CD reference guide
 │   ├── QUESTIONS.md            # Exercise syllabus and requirements
@@ -128,6 +129,12 @@ Add CloudDeployX to any repository's `.github/workflows/*.yml`:
 ├── exercises/
 │   ├── github-actions/         # GitHub Actions workflow practice files
 │   └── yaml-basics/            # YAML syntax and data-structure exercises
+├── infra/
+│   ├── environments/           # dev.tfvars and prod.tfvars
+│   ├── main.tf                 # AWS App Runner service with /health probe
+│   ├── outputs.tf              # Public HTTPS service_url & ARN outputs
+│   ├── variables.tf            # Configurable region, image, CPU/memory
+│   └── versions.tf             # Terraform & AWS provider constraints
 ├── src/
 │   ├── public/
 │   │   └── index.html          # Web Playground UI
@@ -166,13 +173,21 @@ Add CloudDeployX to any repository's `.github/workflows/*.yml`:
 
 ---
 
-## Hardened Docker Usage
+## Hardened Docker & AWS Terraform Deployment
 
-Build and run the containerized Web Playground locally:
+Build and run the containerized Web Playground locally with Docker or Docker Compose:
 
 ```bash
-docker build -t clouddeployx .
-docker run --rm -p 3000:3000 clouddeployx
+docker compose up --build
+```
+
+Deploy to **AWS App Runner** using Terraform ([infra/](infra/)):
+
+```bash
+cd infra
+terraform init
+terraform plan -var-file=environments/prod.tfvars -var="image_identifier=<YOUR_ECR_PUBLIC_OR_ECR_IMAGE_URI>"
+terraform apply -var-file=environments/prod.tfvars -var="image_identifier=<YOUR_ECR_PUBLIC_OR_ECR_IMAGE_URI>"
 ```
 
 Container hardening highlights:
