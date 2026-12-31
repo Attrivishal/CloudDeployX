@@ -31,6 +31,8 @@ test('CloudDeployX Repo Readiness Scanner', async (t) => {
       assert.strictEqual(report.bestFitRole.role, 'Not Cloud/DevOps Ready Yet');
       assert.ok(report.detectedStack.includes('Node.js'));
       assert.ok(report.recommendations.some((r) => r.message.includes('node:20-alpine')));
+      assert.ok(report.starterTemplates.some((tpl) => tpl.filename === 'Dockerfile'));
+      assert.ok(report.starterTemplates.some((tpl) => tpl.filename === '.github/workflows/ci.yml'));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

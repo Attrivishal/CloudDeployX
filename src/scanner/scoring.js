@@ -183,6 +183,52 @@ function generateInterviewQuestions(pillarsById, detectedStack) {
   return questions;
 }
 
+function generateStarterTemplates(pillarsById, detectedStack) {
+  const templates = [];
+  const isPython = detectedStack.includes('Python');
+  const isGo = detectedStack.includes('Go');
+
+  if (pillarsById.docker.score === 0) {
+    if (isPython) {
+      templates.push({
+        filename: 'Dockerfile',
+        content: 'FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd -m appuser && chown -R appuser /app\nUSER appuser\nCMD ["python", "app.py"]'
+      });
+    } else if (isGo) {
+      templates.push({
+        filename: 'Dockerfile',
+        content: 'FROM golang:1.22-alpine AS builder\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /app/server .\n\nFROM gcr.io/distroless/static-debian12:nonroot\nCOPY --from=builder /app/server /server\nUSER nonroot:nonroot\nENTRYPOINT ["/server"]'
+      });
+    } else {
+      templates.push({
+        filename: 'Dockerfile',
+        content: 'FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY . .\nUSER node\nEXPOSE 3000\nCMD ["node", "index.js"]'
+      });
+    }
+  }
+
+  if (pillarsById.cicd.score === 0) {
+    if (isPython) {
+      templates.push({
+        filename: '.github/workflows/ci.yml',
+        content: 'name: CI\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: "3.12"\n          cache: pip\n      - run: pip install -r requirements.txt\n      - run: pytest'
+      });
+    } else if (isGo) {
+      templates.push({
+        filename: '.github/workflows/ci.yml',
+        content: 'name: CI\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-go@v5\n        with:\n          go-version: "1.22"\n      - run: go test ./...'
+      });
+    } else {
+      templates.push({
+        filename: '.github/workflows/ci.yml',
+        content: 'name: CI\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: "20"\n          cache: npm\n      - run: npm ci\n      - run: npm test'
+      });
+    }
+  }
+
+  return templates;
+}
+
 function scanRepository(targetDir) {
   const resolvedDir = path.resolve(targetDir);
   if (!fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) {
@@ -218,6 +264,7 @@ function scanRepository(targetDir) {
   const recommendations = personalizeRecommendations(rawRecommendations, detectedStack);
   const resumeBullets = generateResumeBullets(pillarsById);
   const interviewQuestions = generateInterviewQuestions(pillarsById, detectedStack);
+  const starterTemplates = generateStarterTemplates(pillarsById, detectedStack);
 
   return {
     target: resolvedDir,
@@ -233,7 +280,8 @@ function scanRepository(targetDir) {
     signals,
     recommendations,
     resumeBullets,
-    interviewQuestions
+    interviewQuestions,
+    starterTemplates
   };
 }
 

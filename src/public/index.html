@@ -864,6 +864,13 @@
         </div>
         <ul id="interviewQuestions" class="list-clean"></ul>
       </div>
+
+      <div id="starterTemplatesCard" class="glass-card hidden">
+        <div class="card-header">
+          <h3 class="card-title">Starter Fix Templates (Copy &amp; Commit)</h3>
+        </div>
+        <div id="starterTemplates"></div>
+      </div>
     </section>
 
     <section id="activity" class="glass-card">
@@ -1190,6 +1197,34 @@
         qList.innerHTML = questions
           .map((q) => `<li class="list-item"><span class="tag-ok">${escapeHtml(q.topic)}</span><span>${escapeHtml(q.question)}</span></li>`)
           .join('') || '<li class="list-item"><span>Add CI/CD, Docker, or IaC files to unlock tailored interview questions.</span></li>';
+
+        const tplCard = document.getElementById('starterTemplatesCard');
+        const tplContainer = document.getElementById('starterTemplates');
+        const templates = data.starterTemplates || [];
+        if (templates.length > 0) {
+          tplContainer.innerHTML = '';
+          for (const tpl of templates) {
+            const box = document.createElement('div');
+            box.style.marginBottom = '14px';
+            box.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="font-size:0.88rem;color:var(--accent);">${escapeHtml(tpl.filename)}</strong>
+                <button type="button" class="btn-secondary">Copy</button>
+              </div>
+              <pre style="margin:0;padding:12px;border-radius:8px;background:var(--surface-elevated);border:1px solid var(--border);overflow-x:auto;font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(tpl.content)}</pre>
+            `;
+            const copyBtn = box.querySelector('button');
+            copyBtn.addEventListener('click', async () => {
+              await navigator.clipboard.writeText(tpl.content);
+              copyBtn.textContent = 'Copied!';
+              setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+            });
+            tplContainer.appendChild(box);
+          }
+          tplCard.classList.remove('hidden');
+        } else {
+          tplCard.classList.add('hidden');
+        }
 
         results.classList.remove('hidden');
         results.classList.add('fade-in');
