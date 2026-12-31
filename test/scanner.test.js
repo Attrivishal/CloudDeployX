@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { scanRepository } = require('../src/scanner/scoring');
 const { formatMarkdown, formatJson } = require('../src/scanner/reporter');
-const { parseArgs, isRemoteTarget, normalizeRemoteUrl } = require('../src/scanner/index');
+const { parseArgs, isRemoteTarget, normalizeRemoteUrl, compareReports } = require('../src/scanner/index');
 
 function createTempRepo(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clouddeployx-scan-'));
@@ -151,6 +151,23 @@ test('CloudDeployX Repo Readiness Scanner', async (t) => {
       );
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  await t.test('compares two repositories and computes pillar deltas', () => {
+    const repoA = createTempRepo({ 'index.js': 'console.log(1);\n' });
+    const repoB = createTempRepo({
+      'Dockerfile': 'FROM node:20-alpine\nUSER node\n',
+      '.dockerignore': 'node_modules/\n',
+      'index.js': 'console.log(1);\n'
+    });
+    try {
+      const comparison = compareReports(scanRepository(repoA), scanRepository(repoB));
+      assert.ok(comparison.overallDelta > 0);
+      assert.strictEqual(comparison.winner, comparison.repoB.target);
+    } finally {
+      fs.rmSync(repoA, { recursive: true, force: true });
+      fs.rmSync(repoB, { recursive: true, force: true });
     }
   });
 

@@ -81,4 +81,11 @@ test('CloudDeployX server test suite', async (t) => {
     const body = JSON.parse(res.body);
     assert.match(body.error, /valid public GitHub/i);
   });
+
+  await t.test('POST /api/compare rejects invalid targets with 400', async () => {
+    const res = await request('POST', '/api/compare', { targetA: '/etc/passwd', targetB: 'Attrivishal/CloudDeployX' });
+    assert.strictEqual(res.statusCode, 400);
+    const body = JSON.parse(res.body);
+    assert.match(body.error, /valid public GitHub/i);
+  });
 });

@@ -175,8 +175,38 @@ function formatJson(report) {
   return JSON.stringify(report, null, 2);
 }
 
+function formatCompareTerminal(comparison) {
+  const { repoA, repoB, pillarDiffs, overallDelta, winner } = comparison;
+  const lines = [];
+  lines.push('');
+  lines.push(`${styles.bold}${styles.cyan}▸ CloudDeployX Repository Comparison${styles.reset}`);
+  lines.push(`${styles.dim}${'─'.repeat(68)}${styles.reset}`);
+  lines.push(`  Repo A: ${styles.white}${repoA.target}${styles.reset} (${repoA.totalScore}/100)`);
+  lines.push(`  Repo B: ${styles.white}${repoB.target}${styles.reset} (${repoB.totalScore}/100)`);
+  lines.push('');
+
+  for (const diff of pillarDiffs) {
+    const dots = '.'.repeat(Math.max(2, 34 - diff.label.length));
+    const sign = diff.delta > 0 ? `+${diff.delta}` : String(diff.delta);
+    const deltaColor = diff.delta > 0 ? styles.green : diff.delta < 0 ? styles.red : styles.dim;
+    lines.push(
+      `  ${diff.label} ${styles.dim}${dots}${styles.reset} A: ${String(diff.scoreA).padStart(2)}/${diff.maxScore}  B: ${String(diff.scoreB).padStart(2)}/${diff.maxScore}  (${deltaColor}${sign}${styles.reset})`
+    );
+  }
+
+  const overallSign = overallDelta > 0 ? `+${overallDelta}` : String(overallDelta);
+  lines.push('');
+  lines.push(`${styles.dim}${'═'.repeat(68)}${styles.reset}`);
+  lines.push(`  ${styles.bold}Overall Delta (B - A):${styles.reset} ${overallSign} pts`);
+  lines.push(`  ${styles.bold}Stronger Signals:${styles.reset}      ${winner === 'tie' ? 'Tie' : winner}`);
+  lines.push(`${styles.dim}${'═'.repeat(68)}${styles.reset}`);
+  lines.push('');
+  return lines.join('\n');
+}
+
 module.exports = {
   formatTerminal,
   formatMarkdown,
-  formatJson
+  formatJson,
+  formatCompareTerminal
 };

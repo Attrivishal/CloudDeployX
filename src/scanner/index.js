@@ -4,7 +4,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { scanRepository } = require('./scoring');
-const { formatTerminal, formatMarkdown, formatJson } = require('./reporter');
+const { formatTerminal, formatMarkdown, formatJson, formatCompareTerminal } = require('./reporter');
 
 // CLI entry point for CloudDeployX Repo Readiness Scanner.
 // Supports local directories, GitHub URLs, and owner/repo slugs without manual cloning.
@@ -28,6 +28,7 @@ function normalizeRemoteUrl(target) {
 
 function parseArgs(argv) {
   let target = '.';
+  let compareTarget = null;
   let format = 'terminal';
   let minScore = null;
   let help = false;
@@ -40,6 +41,12 @@ function parseArgs(argv) {
       format = 'json';
     } else if (arg === '--markdown' || arg === '--md') {
       format = 'markdown';
+    } else if (arg === '--compare') {
+      if (!argv[i + 1]) {
+        throw new Error('--compare requires a target directory or GitHub repo');
+      }
+      compareTarget = argv[i + 1];
+      i++;
     } else if (arg === '--min-score') {
       const next = Number(argv[i + 1]);
       if (Number.isNaN(next)) {
@@ -52,17 +59,18 @@ function parseArgs(argv) {
     }
   }
 
-  return { target, format, minScore, help };
+  return { target, compareTarget, format, minScore, help };
 }
 
 function printHelp() {
   console.log(`Usage: clouddeployx-scan [targetDir | githubUrl | owner/repo] [options]
 
 Options:
-  --json            Output machine-readable JSON
-  --markdown, --md  Output Markdown report
-  --min-score <n>   Exit with code 1 if overall score is below <n>
-  -h, --help        Show this help message`);
+  --compare <target>  Compare two repositories side-by-side
+  --json              Output machine-readable JSON
+  --markdown, --md    Output Markdown report
+  --min-score <n>     Exit with code 1 if overall score is below <n>
+  -h, --help          Show this help message`);
 }
 
 function runScan(target) {
@@ -84,11 +92,48 @@ function runScan(target) {
   }
 }
 
+function compareReports(reportA, reportB) {
+  const pillarDiffs = reportA.pillars.map((pA, idx) => {
+    const pB = reportB.pillars[idx];
+    return {
+      id: pA.id,
+      label: pA.label,
+      maxScore: pA.maxScore,
+      scoreA: pA.score,
+      scoreB: pB.score,
+      delta: pB.score - pA.score
+    };
+  });
+
+  const overallDelta = reportB.totalScore - reportA.totalScore;
+  let winner = 'tie';
+  if (overallDelta > 0) winner = reportB.target;
+  else if (overallDelta < 0) winner = reportA.target;
+
+  return {
+    repoA: reportA,
+    repoB: reportB,
+    pillarDiffs,
+    overallDelta,
+    winner
+  };
+}
+
 if (require.main === module) {
   try {
-    const { target, format, minScore, help } = parseArgs(process.argv.slice(2));
+    const { target, compareTarget, format, minScore, help } = parseArgs(process.argv.slice(2));
     if (help) {
       printHelp();
+      process.exit(0);
+    }
+
+    if (compareTarget) {
+      const comparison = compareReports(runScan(target), runScan(compareTarget));
+      if (format === 'json') {
+        console.log(formatJson(comparison));
+      } else {
+        console.log(formatCompareTerminal(comparison));
+      }
       process.exit(0);
     }
 
@@ -115,5 +160,6 @@ module.exports = {
   isRemoteTarget,
   normalizeRemoteUrl,
   runScan,
+  compareReports,
   scanRepository
 };

@@ -2,7 +2,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { runScan, isRemoteTarget } = require('./scanner/index');
+const { runScan, isRemoteTarget, compareReports } = require('./scanner/index');
 
 const INDEX_HTML_PATH = path.join(__dirname, 'public', 'index.html');
 const STATS_FILE_PATH = process.env.SCAN_STATS_FILE || path.join(__dirname, '..', 'data', 'scans.json');
@@ -121,6 +121,26 @@ const server = http.createServer(async (req, res) => {
       const report = runScan(target.trim());
       recordScan(report);
       sendJson(res, 200, report);
+    } catch (err) {
+      sendJson(res, 400, { error: err.message });
+    }
+    return;
+  }
+
+  if (req.url === '/api/compare' && req.method === 'POST') {
+    try {
+      const { targetA, targetB } = await readJsonBody(req);
+      if (
+        typeof targetA !== 'string' ||
+        typeof targetB !== 'string' ||
+        !isRemoteTarget(targetA.trim()) ||
+        !isRemoteTarget(targetB.trim())
+      ) {
+        sendJson(res, 400, { error: 'Provide two valid public GitHub URLs or owner/repo slugs' });
+        return;
+      }
+      const comparison = compareReports(runScan(targetA.trim()), runScan(targetB.trim()));
+      sendJson(res, 200, comparison);
     } catch (err) {
       sendJson(res, 400, { error: err.message });
     }
