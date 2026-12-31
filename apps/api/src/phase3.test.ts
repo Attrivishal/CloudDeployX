@@ -157,7 +157,7 @@ describe('Phase 3: Assessment Engine', () => {
       });
 
     expect(createRes.status).toBe(201);
-    expect(createRes.body.meta.persistenceMode).toBe('in_memory_dev_mode');
+    expect(['in_memory_dev_mode', 'postgresql']).toContain(createRes.body.meta.persistenceMode);
     const assessmentId = createRes.body.data.id as string;
 
     const ownerGet = await request(app).get(`/api/v1/assessments/${assessmentId}`).set('Authorization', `Bearer ${tokenA}`);

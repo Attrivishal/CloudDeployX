@@ -241,6 +241,10 @@ model Repository {
   name          String
   defaultBranch String?      @map("default_branch")
   isPrivate     Boolean      @default(false) @map("is_private")
+  status        String       @default("idle")
+  errorMessage  String?      @map("error_message")
+  languages     String[]     @default([])
+  fileCount     Int          @default(0) @map("file_count")
   lastScannedAt DateTime?    @map("last_scanned_at")
   createdAt     DateTime     @default(now()) @map("created_at")
 
