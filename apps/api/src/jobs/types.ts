@@ -31,5 +31,6 @@ export interface RepoAnalysisQueue {
   mode: 'bullmq_redis' | 'in_memory_dev_mode';
   enqueue(data: RepoAnalysisJobData): Promise<EnqueueResult>;
   getJobState(jobId: string): Promise<string | null>;
+  ping?: () => Promise<boolean>;
   close(): Promise<void>;
 }

@@ -106,5 +106,6 @@ export interface AppRepositories {
   repositories: RepositoryStore;
   resumes: ResumeRepository;
   jobDescriptions: JobDescriptionRepository;
+  ping?: () => Promise<boolean>;
   disconnect?: () => Promise<void>;
 }

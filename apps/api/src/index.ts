@@ -48,7 +48,13 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', apiRateLimiter);
 
-  app.use('/api/v1', createHealthRouter());
+  app.use(
+    '/api/v1',
+    createHealthRouter({
+      checkDatabase: repos.ping,
+      checkRedis: repoQueue.ping
+    })
+  );
   app.use('/api/v1/auth', createAuthRouter(env.SESSION_SECRET, repos.users));
   app.use('/api/v1/roles', createRolesRouter(roles));
   app.use(

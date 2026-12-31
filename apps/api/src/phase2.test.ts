@@ -162,13 +162,17 @@ describe('Phase 2: Role & Resume Intelligence', () => {
   it('fails closed in production when DATABASE_URL is missing', () => {
     const origEnv = process.env.NODE_ENV;
     const origDb = process.env.DATABASE_URL;
+    const origSecret = process.env.SESSION_SECRET;
     process.env.NODE_ENV = 'production';
+    process.env.SESSION_SECRET = 'test-production-session-secret-32chars-minimum';
     delete process.env.DATABASE_URL;
     try {
       expect(() => createApp({ dataDir: DATA_DIR, storageDir: tmpStorage })).toThrow(/DATABASE_URL/i);
     } finally {
       process.env.NODE_ENV = origEnv;
       if (origDb !== undefined) process.env.DATABASE_URL = origDb;
+      if (origSecret !== undefined) process.env.SESSION_SECRET = origSecret;
+      else delete process.env.SESSION_SECRET;
     }
   });
 });

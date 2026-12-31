@@ -587,6 +587,10 @@ export function createPrismaRepositories(databaseUrl: string): PrismaAppReposito
     repositories,
     resumes,
     jobDescriptions,
+    ping: async () => {
+      await prisma.$queryRaw`SELECT 1`;
+      return true;
+    },
     disconnect: () => prisma.$disconnect()
   };
 }

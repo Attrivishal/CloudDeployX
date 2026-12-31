@@ -79,6 +79,11 @@ export function createBullMqRepoAnalysisQueue(
       return job.getState();
     },
 
+    async ping(): Promise<boolean> {
+      const reply = await connection.ping();
+      return reply === 'PONG';
+    },
+
     async close(): Promise<void> {
       await queue.close();
       await connection.quit().catch(() => connection.disconnect());
