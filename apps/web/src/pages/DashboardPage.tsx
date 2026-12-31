@@ -162,10 +162,11 @@ export default function DashboardPage() {
                 strength: 'explicit'
               });
             } else if (skill.evidenceKind === 'inferred') {
-              // Inferred match retains explicit inferred marker and stays claimed (unverified).
+              // Inferred parser match stays source: 'resume' (not 'user_claim') with strength: 'claimed'
+              // so it is never misrepresented as an explicit candidate claim or demonstrated skill.
               addItem({
                 skillId: skill.skillId,
-                source: 'user_claim',
+                source: 'resume',
                 location: `resume_inferred:${analysis.originalName}:${sections}`,
                 excerpt: `[inferred] ${rawExcerpt}`.trim(),
                 validationMethod: 'resume_inferred_match',
