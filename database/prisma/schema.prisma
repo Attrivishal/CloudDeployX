@@ -1,0 +1,412 @@
+// RoleReady Relational Database Schema (PostgreSQL + Prisma)
+// Why: Preserves versioned roles, evidence provenance, and reproducible historical assessments.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EvidenceState {
+  DEMONSTRATED
+  PARTIALLY_DEMONSTRATED
+  CLAIMED_UNVERIFIED
+  NOT_DEMONSTRATED
+  NOT_ASSESSED
+}
+
+enum ConfidenceLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ImportanceLevel {
+  CRITICAL
+  HIGH
+  MEDIUM
+  OPTIONAL
+}
+
+enum AssessmentStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id           String            @id @default(uuid())
+  email        String            @unique
+  passwordHash String            @map("password_hash")
+  role         String            @default("candidate")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  profile      CandidateProfile?
+  resumes      Resume[]
+  jobDescriptions JobDescription[]
+  projects     Project[]
+  repositories Repository[]
+  assessments  Assessment[]
+  integrations Integration[]
+  auditLogs    AuditLog[]
+
+  @@map("users")
+}
+
+model CandidateProfile {
+  id               String           @id @default(uuid())
+  userId           String           @unique @map("user_id")
+  fullName         String           @map("full_name")
+  headline         String?
+  yearsExperience  Float?           @map("years_experience")
+  targetDomain     String?          @map("target_domain")
+  targetSeniority  String?          @map("target_seniority")
+  bio              String?
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills           CandidateSkill[]
+
+  @@map("candidate_profiles")
+}
+
+model Resume {
+  id            String          @id @default(uuid())
+  userId        String          @map("user_id")
+  originalName  String          @map("original_name")
+  mimeType      String          @map("mime_type")
+  sizeBytes     Int             @map("size_bytes")
+  storageKey    String          @map("storage_key")
+  extractedText String?         @map("extracted_text")
+  sha256        String
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sections      ResumeSection[]
+  evidence      Evidence[]
+
+  @@index([userId, createdAt])
+  @@map("resumes")
+}
+
+model ResumeSection {
+  id        String   @id @default(uuid())
+  resumeId  String   @map("resume_id")
+  section   String
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  resume    Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@index([resumeId])
+  @@map("resume_sections")
+}
+
+model SkillCategory {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  name        String
+  description String?
+  skills      Skill[]
+
+  @@map("skill_categories")
+}
+
+model Skill {
+  id               String            @id @default(uuid())
+  slug             String            @unique
+  name             String
+  categoryId       String            @map("category_id")
+  description      String?
+  createdAt        DateTime          @default(now()) @map("created_at")
+
+  category         SkillCategory     @relation(fields: [categoryId], references: [id])
+  candidateSkills  CandidateSkill[]
+  roleRequirements RoleRequirement[]
+  evidence         Evidence[]
+  findings         AssessmentFinding[]
+  recommendations  Recommendation[]
+
+  @@index([categoryId])
+  @@map("skills")
+}
+
+model CandidateSkill {
+  id        String           @id @default(uuid())
+  profileId String           @map("profile_id")
+  skillId   String           @map("skill_id")
+  level     String           @default("foundational")
+  source    String           @default("self_reported")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  profile   CandidateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skill     Skill            @relation(fields: [skillId], references: [id])
+
+  @@unique([profileId, skillId])
+  @@map("candidate_skills")
+}
+
+model Role {
+  id          String        @id @default(uuid())
+  slug        String        @unique
+  title       String
+  domain      String
+  seniority   String
+  description String
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  versions    RoleVersion[]
+  assessments Assessment[]
+
+  @@index([domain, seniority])
+  @@map("roles")
+}
+
+model RoleVersion {
+  id           String            @id @default(uuid())
+  roleId       String            @map("role_id")
+  version      String
+  isProvisional Boolean          @default(true) @map("is_provisional")
+  sourceNote   String?           @map("source_note")
+  createdAt    DateTime          @default(now()) @map("created_at")
+
+  role         Role              @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  requirements RoleRequirement[]
+  assessments  Assessment[]
+
+  @@unique([roleId, version])
+  @@map("role_versions")
+}
+
+model RoleRequirement {
+  id                 String          @id @default(uuid())
+  roleVersionId      String          @map("role_version_id")
+  skillId            String          @map("skill_id")
+  importance         ImportanceLevel
+  requiredLevel      String          @map("required_level")
+  weight             Float
+  acceptableEvidence String[]        @map("acceptable_evidence")
+
+  roleVersion        RoleVersion     @relation(fields: [roleVersionId], references: [id], onDelete: Cascade)
+  skill              Skill           @relation(fields: [skillId], references: [id])
+
+  @@unique([roleVersionId, skillId])
+  @@map("role_requirements")
+}
+
+model JobDescription {
+  id                String       @id @default(uuid())
+  userId            String       @map("user_id")
+  title             String?
+  rawText           String       @map("raw_text")
+  extractedData     Json         @map("extracted_data")
+  createdAt         DateTime     @default(now()) @map("created_at")
+
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assessments       Assessment[]
+
+  @@index([userId, createdAt])
+  @@map("job_descriptions")
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  name        String
+  description String?
+  techStack   String[] @map("tech_stack")
+  url         String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("projects")
+}
+
+model Repository {
+  id            String       @id @default(uuid())
+  userId        String       @map("user_id")
+  url           String
+  owner         String
+  name          String
+  defaultBranch String?      @map("default_branch")
+  isPrivate     Boolean      @default(false) @map("is_private")
+  lastScannedAt DateTime?    @map("last_scanned_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evidence      Evidence[]
+  assessments   Assessment[]
+
+  @@unique([userId, url])
+  @@map("repositories")
+}
+
+model Evidence {
+  id               String      @id @default(uuid())
+  skillId          String      @map("skill_id")
+  resumeId         String?     @map("resume_id")
+  repositoryId     String?     @map("repository_id")
+  source           String
+  location         String?
+  excerpt          String?
+  validationMethod String?     @map("validation_method")
+  validationResult String      @default("not_applicable") @map("validation_result")
+  createdAt        DateTime    @default(now()) @map("created_at")
+
+  skill            Skill       @relation(fields: [skillId], references: [id])
+  resume           Resume?     @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  repository       Repository? @relation(fields: [repositoryId], references: [id], onDelete: SetNull)
+
+  @@index([skillId])
+  @@index([resumeId])
+  @@index([repositoryId])
+  @@map("evidence")
+}
+
+model AssessmentVersion {
+  id          String       @id @default(uuid())
+  version     String       @unique
+  methodology String
+  weightsJson Json         @map("weights_json")
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  assessments Assessment[]
+
+  @@map("assessment_versions")
+}
+
+model Assessment {
+  id                  String              @id @default(uuid())
+  userId              String              @map("user_id")
+  roleId              String              @map("role_id")
+  roleVersionId       String              @map("role_version_id")
+  assessmentVersionId String              @map("assessment_version_id")
+  jobDescriptionId    String?             @map("job_description_id")
+  repositoryId        String?             @map("repository_id")
+  status              AssessmentStatus    @default(QUEUED)
+  errorMessage        String?             @map("error_message")
+  createdAt           DateTime            @default(now()) @map("created_at")
+  completedAt         DateTime?           @map("completed_at")
+
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role                Role                @relation(fields: [roleId], references: [id])
+  roleVersion         RoleVersion         @relation(fields: [roleVersionId], references: [id])
+  assessmentVersion   AssessmentVersion   @relation(fields: [assessmentVersionId], references: [id])
+  jobDescription      JobDescription?     @relation(fields: [jobDescriptionId], references: [id], onDelete: SetNull)
+  repository          Repository?         @relation(fields: [repositoryId], references: [id], onDelete: SetNull)
+
+  result              AssessmentResult?
+  findings            AssessmentFinding[]
+  recommendations     Recommendation[]
+  roadmap             LearningRoadmap?
+
+  @@index([userId, createdAt])
+  @@index([roleId])
+  @@map("assessments")
+}
+
+model AssessmentResult {
+  id               String          @id @default(uuid())
+  assessmentId     String          @unique @map("assessment_id")
+  overallScore     Float           @map("overall_score")
+  evidenceCoverage Float           @map("evidence_coverage")
+  confidence       ConfidenceLevel
+  summary          String
+  limitations      String
+  createdAt        DateTime        @default(now()) @map("created_at")
+
+  assessment       Assessment      @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@map("assessment_results")
+}
+
+model AssessmentFinding {
+  id               String          @id @default(uuid())
+  assessmentId     String          @map("assessment_id")
+  skillId          String          @map("skill_id")
+  status           EvidenceState
+  evidenceSource   String?         @map("evidence_source")
+  evidenceLocation String?         @map("evidence_location")
+  validationMethod String?         @map("validation_method")
+  validationResult String          @default("not_applicable") @map("validation_result")
+  confidence       ConfidenceLevel
+  explanation      String
+  recommendation   String
+
+  assessment       Assessment      @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  skill            Skill           @relation(fields: [skillId], references: [id])
+
+  @@index([assessmentId])
+  @@map("assessment_findings")
+}
+
+model Recommendation {
+  id                 String          @id @default(uuid())
+  assessmentId       String          @map("assessment_id")
+  skillId            String          @map("skill_id")
+  priority           ImportanceLevel
+  title              String
+  reason             String
+  actionSteps        String[]        @map("action_steps")
+  expectedEvidence   String          @map("expected_evidence")
+  verificationMethod String          @map("verification_method")
+
+  assessment         Assessment      @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  skill              Skill           @relation(fields: [skillId], references: [id])
+
+  @@index([assessmentId, priority])
+  @@map("recommendations")
+}
+
+model LearningRoadmap {
+  id           String     @id @default(uuid())
+  assessmentId String     @unique @map("assessment_id")
+  itemsJson    Json       @map("items_json")
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@map("learning_roadmaps")
+}
+
+model Integration {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  provider     String
+  externalId   String?  @map("external_id")
+  encryptedTok String?  @map("encrypted_token")
+  scopes       String[]
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+  @@map("integrations")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?  @map("user_id")
+  action     String
+  entityType String?  @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}

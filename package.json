@@ -1,7 +1,12 @@
 {
   "name": "clouddeployx",
   "version": "1.0.0",
-  "description": "",
+  "description": "RoleReady (evolved from CloudDeployX) — Technical career readiness and role assessment platform",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "main": "src/app.js",
   "bin": {
     "clouddeployx-grade": "src/grader/index.js",
@@ -12,7 +17,11 @@
     "test": "node --test test/*.test.js",
     "lint": "eslint src/**/*.js test/**/*.js",
     "grade": "node src/grader/index.js",
-    "scan": "node src/scanner/index.js"
+    "scan": "node src/scanner/index.js",
+    "build:rr": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev:api": "npm run dev --workspace=@roleready/api",
+    "dev:web": "npm run dev --workspace=@roleready/web"
   },
   "keywords": [],
   "author": "",
