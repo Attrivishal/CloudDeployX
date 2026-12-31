@@ -24,7 +24,17 @@ function detectIac(ctx) {
   const hasIac = terraformFiles.length > 0 || pulumiFiles.length > 0 || ansibleFiles.length > 0;
   if (hasIac) {
     score += 10;
-    if (terraformFiles.length > 0) signals.push(`Terraform IaC (${terraformFiles.length} .tf file${terraformFiles.length > 1 ? 's' : ''})`);
+    if (terraformFiles.length > 0) {
+      signals.push(`Terraform IaC (${terraformFiles.length} .tf file${terraformFiles.length > 1 ? 's' : ''})`);
+      const tfContent = terraformFiles.map((f) => ctx.read(f) || '').join('\n');
+      if (!/required_version/i.test(tfContent)) {
+        recommendations.push({
+          points: 1,
+          pillar: 'IaC',
+          message: 'Pin Terraform required_version in versions.tf for reproducible applies'
+        });
+      }
+    }
     if (pulumiFiles.length > 0) signals.push('Pulumi IaC configuration');
     if (ansibleFiles.length > 0) signals.push('Ansible automation configuration');
   } else {
@@ -38,7 +48,17 @@ function detectIac(ctx) {
   const hasOrchestration = k8sManifests.length > 0 || helmFiles.length > 0 || composeFiles.length > 0;
   if (hasOrchestration) {
     score += 6;
-    if (k8sManifests.length > 0) signals.push(`Kubernetes manifests (${k8sManifests.length} file${k8sManifests.length > 1 ? 's' : ''})`);
+    if (k8sManifests.length > 0) {
+      signals.push(`Kubernetes manifests (${k8sManifests.length} file${k8sManifests.length > 1 ? 's' : ''})`);
+      const k8sContent = k8sManifests.map((f) => ctx.read(f) || '').join('\n');
+      if (!/livenessProbe|readinessProbe/i.test(k8sContent) || !/resources\s*:/i.test(k8sContent)) {
+        recommendations.push({
+          points: 1,
+          pillar: 'IaC',
+          message: 'Add resource limits and liveness/readiness probes to Kubernetes manifests'
+        });
+      }
+    }
     if (helmFiles.length > 0) signals.push('Helm chart');
     if (composeFiles.length > 0) signals.push('Docker Compose orchestration');
   } else {

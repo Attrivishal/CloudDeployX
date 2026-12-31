@@ -137,6 +137,21 @@ test('CloudDeployX Repo Readiness Scanner', async (t) => {
     }
   });
 
+  await t.test('flags missing probes and resource limits in Kubernetes manifests', () => {
+    const dir = createTempRepo({
+      'k8s/deployment.yaml': 'apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\n'
+    });
+    try {
+      const report = scanRepository(dir);
+      assert.ok(
+        report.recommendations.some((r) => r.message.includes('liveness/readiness probes')),
+        'Expected Kubernetes probe/resource recommendation'
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   await t.test('scans CloudDeployX itself without errors', () => {
     const report = scanRepository(path.resolve(__dirname, '..'));
     assert.ok(report.totalScore >= 60);
