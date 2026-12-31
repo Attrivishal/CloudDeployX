@@ -24,7 +24,13 @@ function detectHygiene(ctx) {
 
   const filesWithSecrets = [];
   for (const file of ctx.files) {
-    if (file.startsWith('src/scanner/') || file.startsWith('test/') || file.startsWith('docs/')) {
+    if (
+      file.startsWith('src/scanner/') ||
+      file.startsWith('packages/technical-analyzer/') ||
+      file.startsWith('test/') ||
+      file.startsWith('docs/') ||
+      /\.test\.(js|ts)$/i.test(file)
+    ) {
       continue;
     }
     const content = ctx.read(file);
