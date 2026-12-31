@@ -1,3 +1,4 @@
+# Input variables allow reusing the same Terraform configuration across dev and prod environments.
 variable "aws_region" {
   description = "AWS region to deploy CloudDeployX"
   type        = string

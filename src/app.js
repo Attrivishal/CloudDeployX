@@ -1,3 +1,4 @@
+// HTTP server powering the CloudDeployX Web Playground, scan stats API, /health probe, and Prometheus /metrics.
 const fs = require('fs');
 const http = require('http');
 const path = require('path');

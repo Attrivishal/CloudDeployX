@@ -1,3 +1,4 @@
+# AWS App Runner service: deploys the containerized CloudDeployX Web Playground with managed HTTPS and /health checks.
 resource "aws_apprunner_service" "clouddeployx" {
   service_name = "${var.app_name}-${var.environment}"
 

@@ -1,3 +1,4 @@
+# Exposes the live HTTPS URL, ARN, and status after `terraform apply` finishes.
 output "service_url" {
   description = "Public HTTPS URL of the CloudDeployX service"
   value       = "https://${aws_apprunner_service.clouddeployx.service_url}"

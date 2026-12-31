@@ -1,3 +1,4 @@
+# Pins Terraform CLI and AWS provider versions so infrastructure builds remain reproducible across machines and CI.
 terraform {
   required_version = ">= 1.5.0"
 
