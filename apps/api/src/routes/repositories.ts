@@ -80,6 +80,33 @@ export function createRepositoriesRouter(sessionSecret: string): Router {
     return record;
   }
 
+  router.get('/', (req, res) => {
+    const userId = authenticate(req, res, sessionSecret);
+    if (!userId) return;
+
+    const items = [...store.values()]
+      .filter((r) => r.ownerUserId === userId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((r) => ({
+        id: r.id,
+        owner: r.owner,
+        name: r.name,
+        url: r.url,
+        status: r.status,
+        languages: r.languages,
+        fileCount: r.fileCount,
+        findingsCount: r.findings.length,
+        lastAnalyzedAt: r.lastAnalyzedAt,
+        createdAt: r.createdAt
+      }));
+
+    res.json({
+      success: true,
+      data: items,
+      meta: { total: items.length }
+    });
+  });
+
   router.post('/', (req, res) => {
     const userId = authenticate(req, res, sessionSecret);
     if (!userId) return;

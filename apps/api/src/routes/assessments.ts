@@ -65,6 +65,38 @@ export function createAssessmentsRouter(
   const store = new Map<string, StoredAssessment>();
   const skillNames = Object.fromEntries(taxonomy.skills.map((s) => [s.skill_id, s.name]));
 
+  router.get('/', (req, res) => {
+    const userId = authenticate(req, res, sessionSecret);
+    if (!userId) return;
+
+    const items = [...store.values()]
+      .filter((r) => r.ownerUserId === userId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((r) => ({
+        id: r.id,
+        createdAt: r.createdAt,
+        roleId: r.result.roleId,
+        roleTitle: r.result.roleTitle,
+        roleVersion: r.result.roleVersion,
+        assessmentVersion: r.result.assessmentVersion,
+        overallScore: r.result.overallScore,
+        evidenceCoverage: r.result.evidenceCoverage,
+        requiredSkillCoverage: r.result.requiredSkillCoverage,
+        preferredSkillCoverage: r.result.preferredSkillCoverage,
+        confidenceScore: r.result.confidenceScore,
+        confidence: r.result.confidence
+      }));
+
+    res.json({
+      success: true,
+      data: items,
+      meta: {
+        total: items.length,
+        persistenceMode: process.env.DATABASE_URL ? 'postgresql' : 'in_memory_dev_mode'
+      }
+    });
+  });
+
   router.post('/', (req, res) => {
     const userId = authenticate(req, res, sessionSecret);
     if (!userId) return;
@@ -161,6 +193,51 @@ export function createAssessmentsRouter(
     res.json({
       success: true,
       data: record.result.recommendations
+    });
+  });
+
+  router.get('/:id/report', (req, res) => {
+    const record = loadOwned(req, res);
+    if (!record) return;
+
+    const r = record.result;
+    const markdown = [
+      `# RoleReady Assessment Report — ${r.roleTitle}`,
+      '',
+      `- **Assessment ID:** \`${record.id}\``,
+      `- **Assessment Version:** \`${r.assessmentVersion}\``,
+      `- **Role Version:** \`${r.roleVersion}\` (provisional: ${r.provisional})`,
+      `- **Date:** ${record.createdAt}`,
+      `- **Input Hash:** \`${r.inputHash}\``,
+      `- **Overall Score:** **${r.overallScore}/100**`,
+      `- **Required Skill Coverage:** ${r.requiredSkillCoverage}%`,
+      `- **Preferred Skill Coverage:** ${r.preferredSkillCoverage}%`,
+      `- **Evidence Coverage:** ${r.evidenceCoverage}%`,
+      `- **Confidence:** **${r.confidence.toUpperCase()}** (${r.confidenceScore}/100)`,
+      '',
+      `> ${r.limitations}`,
+      '',
+      '## Findings',
+      '| Skill | Importance | Status | Score | Confidence | Source |',
+      '|---|---|---|---:|---|---|',
+      ...r.findings.map(
+        (f) => `| ${f.skillName} | ${f.importance} | ${f.status} | ${f.skillScore} | ${f.confidence} | ${f.evidenceSource || 'none'} |`
+      ),
+      '',
+      '## Priority Recommendations',
+      ...r.recommendations.map(
+        (rec) => `- **[${rec.priority.toUpperCase()}] ${rec.skillId}:** ${rec.specificAction} *(Verify: ${rec.verificationMethod})*`
+      )
+    ].join('\n');
+
+    res.json({
+      success: true,
+      data: {
+        id: record.id,
+        createdAt: record.createdAt,
+        ...r,
+        markdown
+      }
     });
   });
 

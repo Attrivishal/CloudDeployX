@@ -34,6 +34,25 @@ export function createResumesRouter(taxonomy: SkillTaxonomy, localStorageDir: st
   const router = Router();
   const resumes = new Map<string, StoredResume>();
 
+  router.get('/', (_req, res) => {
+    const items = [...resumes.values()]
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((r) => ({
+        id: r.id,
+        originalName: r.originalName,
+        fileType: r.fileType,
+        sizeBytes: r.sizeBytes,
+        sha256: r.sha256,
+        createdAt: r.createdAt
+      }));
+
+    res.json({
+      success: true,
+      data: items,
+      meta: { total: items.length }
+    });
+  });
+
   router.post('/', upload.single('file'), async (req, res) => {
     try {
       if (!req.file || !req.file.buffer) {

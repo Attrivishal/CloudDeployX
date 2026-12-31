@@ -1,0 +1,34 @@
+# RoleReady Local Full-Stack Services (PostgreSQL + Redis)
+# Usage: docker compose -f docker-compose.roleready.yml up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: roleready
+      POSTGRES_PASSWORD: roleready_dev_change_me
+      POSTGRES_DB: roleready
+    ports:
+      - "5432:5432"
+    volumes:
+      - roleready_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U roleready -d roleready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - roleready_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  roleready_pg_data:
+  roleready_redis_data:
