@@ -809,6 +809,7 @@
           <span id="ratingBadge" class="rating-badge badge-cyan">EVALUATING</span>
           <h2 id="bestRole" class="role-heading">-</h2>
           <p id="roleReason" class="role-reason">-</p>
+          <p id="realityCheckBox" class="role-reason" style="color:var(--yellow);margin-bottom:14px;"></p>
           <div id="metaPills" class="pill-group"></div>
         </div>
       </div>
@@ -823,7 +824,7 @@
 
         <div class="glass-card">
           <div class="card-header">
-            <h3 class="card-title">Role-Fit Scores</h3>
+            <h3 class="card-title">Role Signal Alignment (Static Files Only)</h3>
           </div>
           <div id="roles"></div>
         </div>
@@ -1145,9 +1146,10 @@
         ratingBadge.className = badgeClassForScore(data.totalScore);
 
         document.getElementById('bestRole').textContent = data.bestFitRole.ready
-          ? `${data.bestFitRole.role} (${data.bestFitRole.score}%)`
+          ? `${data.bestFitRole.role} (${data.bestFitRole.score}% signal match)`
           : data.bestFitRole.role;
         document.getElementById('roleReason').textContent = data.bestFitRole.reason || '';
+        document.getElementById('realityCheckBox').textContent = data.realityCheck || '';
 
         const stackText = data.detectedStack && data.detectedStack.length > 0
           ? data.detectedStack.join(', ')

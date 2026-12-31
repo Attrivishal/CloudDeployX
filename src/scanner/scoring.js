@@ -118,9 +118,12 @@ function determineBestFitRole(pillarsById, roleFit, detectedStack) {
     role: top.role,
     score: top.score,
     ready: true,
-    reason: `Strongest alignment in ${top.role} based on detected CI/CD, container, and infrastructure signals.`
+    reason: `Strongest tooling alignment in ${top.role} based on files in this repo. Static checks only—real job readiness also requires live cloud deployment, debugging, and system design.`
   };
 }
+
+const REALITY_CHECK =
+  'Reality Check: A high score reflects strong repository structure and tooling signals, not full job readiness. Real roles also test live cloud troubleshooting, IAM/networking, cost trade-offs, and production debugging.';
 
 function personalizeRecommendations(recommendations, detectedStack) {
   const isNode = detectedStack.includes('Node.js');
@@ -186,6 +189,7 @@ function scanRepository(targetDir) {
     rating,
     bestFitRole,
     roleFit,
+    realityCheck: REALITY_CHECK,
     pillars,
     signals,
     recommendations,

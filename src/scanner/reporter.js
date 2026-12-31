@@ -45,7 +45,7 @@ function formatTerminal(report) {
     ? `${styles.green}${report.bestFitRole.role} (${report.bestFitRole.score}%)${styles.reset}`
     : `${styles.yellow}${report.bestFitRole.role}${styles.reset}`;
   lines.push(
-    `  ${styles.bold}Best-Fit Role:${styles.reset}     ${roleText}`
+    `  ${styles.bold}Role Alignment:${styles.reset}    ${roleText}`
   );
   if (report.bestFitRole.reason) {
     lines.push(`  ${styles.dim}${report.bestFitRole.reason}${styles.reset}`);
@@ -53,7 +53,7 @@ function formatTerminal(report) {
   lines.push(`${styles.dim}${'═'.repeat(64)}${styles.reset}`);
 
   lines.push('');
-  lines.push(`  ${styles.bold}Role-Fit Breakdown:${styles.reset}`);
+  lines.push(`  ${styles.bold}Role Signal Alignment (Static Files Only):${styles.reset}`);
   for (const item of report.roleFit) {
     const dots = '.'.repeat(Math.max(2, 34 - item.role.length));
     lines.push(`    ${item.role} ${styles.dim}${dots}${styles.reset} ${scoreColor(item.score)}${item.score}%${styles.reset}`);
@@ -83,6 +83,11 @@ function formatTerminal(report) {
     }
   }
 
+  if (report.realityCheck) {
+    lines.push('');
+    lines.push(`  ${styles.yellow}${report.realityCheck}${styles.reset}`);
+  }
+
   lines.push('');
   return lines.join('\n');
 }
@@ -99,7 +104,10 @@ function formatMarkdown(report) {
   const mdRole = report.bestFitRole.ready
     ? `**${report.bestFitRole.role}** (${report.bestFitRole.score}%)`
     : `**${report.bestFitRole.role}** — ${report.bestFitRole.reason}`;
-  lines.push(`- **Best-Fit Role:** ${mdRole}`);
+  lines.push(`- **Primary Role Alignment:** ${mdRole}`);
+  if (report.realityCheck) {
+    lines.push(`> ${report.realityCheck}`);
+  }
   lines.push('');
   lines.push('## Pillar Breakdown');
   lines.push('');
@@ -110,7 +118,7 @@ function formatMarkdown(report) {
   }
 
   lines.push('');
-  lines.push('## Role-Fit Scores');
+  lines.push('## Role Signal Alignment (Static Files Only)');
   lines.push('');
   lines.push('| Role | Fit |');
   lines.push('|---|---:|');
@@ -134,6 +142,11 @@ function formatMarkdown(report) {
     for (const bullet of report.resumeBullets) {
       lines.push(`- ${bullet}`);
     }
+  }
+
+  if (report.realityCheck) {
+    lines.push('');
+    lines.push(`  ${styles.yellow}${report.realityCheck}${styles.reset}`);
   }
 
   lines.push('');
