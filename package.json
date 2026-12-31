@@ -18,7 +18,7 @@
     "lint": "eslint src/**/*.js test/**/*.js",
     "grade": "node src/grader/index.js",
     "scan": "node src/scanner/index.js",
-    "build:rr": "npm run build --workspaces --if-present",
+    "build:rr": "npm run build -w @roleready/shared && npm run build -w @roleready/role-engine && npm run build -w @roleready/resume-engine && npm run build -w @roleready/api && npm run build -w @roleready/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "dev:api": "npm run dev --workspace=@roleready/api",
     "dev:web": "npm run dev --workspace=@roleready/web"
