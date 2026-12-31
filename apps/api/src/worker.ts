@@ -38,7 +38,10 @@ console.log(
   })
 );
 
+let shuttingDown = false;
 const shutdown = async (signal: string) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
   console.log(
     JSON.stringify({
       level: 'info',

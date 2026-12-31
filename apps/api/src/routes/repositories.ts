@@ -167,12 +167,15 @@ export function createRepositoriesRouter(
       });
 
       if (!duplicate) {
-        await repoStore.update({
-          ...record,
-          status: 'queued',
-          errorMessage: null,
-          lastJobId: jobId
-        });
+        const latest = await repoStore.findById(record.id);
+        if (latest && latest.status !== 'processing') {
+          await repoStore.update({
+            ...latest,
+            status: 'queued',
+            errorMessage: null,
+            lastJobId: jobId
+          });
+        }
       }
 
       res.status(202).json({

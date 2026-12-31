@@ -70,6 +70,11 @@ export function createBullMqRepoAnalysisQueue(
       }
 
       const job = await queue.add('analyze-repository', data, { jobId });
+      // Under concurrent requests, BullMQ returns the already-active job for the same jobId.
+      const stateAfterAdd = await job.getState();
+      if (stateAfterAdd === 'active') {
+        return { jobId: job.id || jobId, duplicate: true };
+      }
       return { jobId: job.id || jobId, duplicate: false };
     },
 

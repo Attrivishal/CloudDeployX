@@ -328,5 +328,90 @@ describe.skipIf(!LIVE_DB_URL || !LIVE_REDIS_URL)(
         await repos.disconnect();
       }
     });
+
+    it('handles concurrent duplicate submissions safely and drains active job on graceful shutdown', async () => {
+      const queueName = `rr-b-conc-${crypto.randomUUID().slice(0, 8)}`;
+      const repos = createPrismaRepositories(LIVE_DB_URL);
+      const queue = createBullMqRepoAnalysisQueue(LIVE_REDIS_URL, {
+        queueName,
+        attempts: 2,
+        backoffDelayMs: 100
+      });
+
+      const userId = crypto.randomUUID();
+      const email = `bullmq-conc-${crypto.randomUUID()}@example.com`;
+      const repoId = crypto.randomUUID();
+      let executions = 0;
+
+      try {
+        await repos.users.create({
+          id: userId,
+          email,
+          fullName: 'Concurrency User',
+          role: 'candidate',
+          passwordHash: 'hash',
+          createdAt: new Date().toISOString()
+        });
+
+        await repos.repositories.create({
+          id: repoId,
+          ownerUserId: userId,
+          owner: 'Attrivishal',
+          name: 'conc-repo',
+          url: 'https://github.com/Attrivishal/conc-repo',
+          cloneUrl: 'https://github.com/Attrivishal/conc-repo.git',
+          status: 'idle',
+          errorMessage: null,
+          findings: [],
+          evidence: [],
+          languages: [],
+          fileCount: 0,
+          lastJobId: null,
+          analysisStartedAt: null,
+          createdAt: new Date().toISOString(),
+          lastAnalyzedAt: null
+        });
+
+        // Fire 5 simultaneous enqueue requests for the exact same repository
+        const results = await Promise.all(
+          Array.from({ length: 5 }, () =>
+            queue.enqueue({ repositoryId: repoId, ownerUserId: userId, runValidators: false })
+          )
+        );
+        expect(results.every((r) => r.jobId === `repo-analysis-${repoId}`)).toBe(true);
+
+        const worker = createRepoAnalysisWorker({
+          redisUrl: LIVE_REDIS_URL,
+          repoStore: repos.repositories,
+          queueName,
+          concurrency: 2,
+          timeoutMs: 5_000,
+          executor: async () => {
+            executions += 1;
+            await new Promise((r) => setTimeout(r, 400));
+            return { findings: [], evidence: [], languages: ['TS'], fileCount: 7 };
+          }
+        });
+
+        // Wait until processing begins, then trigger graceful worker.close() while job is active
+        await waitForStatus(async () => (await repos.repositories.findById(repoId))?.status, 'processing');
+        await worker.close();
+
+        // Active job must have drained and persisted cleanly before shutdown returned
+        const afterShutdown = await repos.repositories.findById(repoId);
+        expect(executions).toBe(1);
+        expect(afterShutdown?.status).toBe('completed');
+        expect(afterShutdown?.fileCount).toBe(7);
+
+        // Subsequent legitimate re-scan after completion must succeed
+        const rescan = await queue.enqueue({ repositoryId: repoId, ownerUserId: userId, runValidators: false });
+        expect(rescan.duplicate).toBe(false);
+      } finally {
+        await queue.close();
+        await cleanupQueue(queueName, LIVE_REDIS_URL);
+        await repos.prisma.user.delete({ where: { id: userId } }).catch(() => undefined);
+        await repos.disconnect();
+      }
+    });
   }
 );

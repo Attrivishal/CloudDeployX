@@ -159,10 +159,71 @@ export function createRepoAnalysisWorker(options: CreateRepoWorkerOptions): Work
     {
       connection,
       concurrency,
-      lockDuration: Math.max(timeoutMs + 15_000, 30_000),
-      stalledInterval: 15_000
+      lockDuration: 30_000,
+      stalledInterval: 10_000
     }
   );
+
+  worker.on('stalled', (jobId) => {
+    console.warn(
+      JSON.stringify({
+        level: 'warn',
+        component: 'repo_analysis_worker',
+        event: 'job_stalled',
+        jobId,
+        timestamp: new Date().toISOString()
+      })
+    );
+  });
+
+  worker.on('failed', (job, err) => {
+    if (!job) return;
+    const maxAttempts = job.opts.attempts ?? 1;
+    const isUnrecoverable = err.name === 'UnrecoverableError';
+    const isFinal = isUnrecoverable || job.attemptsMade >= maxAttempts;
+    const failureCategory = isUnrecoverable
+      ? 'unrecoverable'
+      : isFinal
+        ? 'retry_exhausted'
+        : 'transient_retry';
+
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        component: 'repo_analysis_worker',
+        event: isFinal ? 'job_terminal_failure' : 'job_retry_scheduled',
+        jobId: String(job.id || ''),
+        repositoryId: job.data.repositoryId,
+        attemptsMade: job.attemptsMade,
+        maxAttempts,
+        failureCategory,
+        message: (err.message || 'Unknown error').slice(0, 300),
+        timestamp: new Date().toISOString()
+      })
+    );
+
+    if (isFinal && !isUnrecoverable) {
+      // Idempotently ensure terminal failures (e.g., maxStalledCount exceeded) are persisted
+      // without ever overwriting a completed repository result.
+      void repoStore
+        .findById(job.data.repositoryId)
+        .then((current) => {
+          if (!current || current.status === 'completed' || current.status === 'failed') {
+            return;
+          }
+          if (current.ownerUserId !== job.data.ownerUserId) {
+            return;
+          }
+          return repoStore.update({
+            ...current,
+            status: 'failed',
+            errorMessage: (err.message || 'Repository analysis failed after retries.').slice(0, 500),
+            analysisStartedAt: null
+          });
+        })
+        .catch(() => undefined);
+    }
+  });
 
   const origClose = worker.close.bind(worker);
   worker.close = async (force?: boolean) => {
