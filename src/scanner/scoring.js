@@ -231,6 +231,41 @@ function generateStarterTemplates(pillarsById, detectedStack) {
   return templates;
 }
 
+function generatePracticeRoadmap(pillarsById) {
+  const roadmap = [];
+  if (pillarsById.cicd.score < 20) {
+    roadmap.push({
+      skill: 'CI/CD & GitHub Actions',
+      task: 'Practice workflow triggers, needs, matrix builds, and permissions: in exercises/github-actions/.'
+    });
+  }
+  if (pillarsById.docker.score < 16) {
+    roadmap.push({
+      skill: 'Container Hardening',
+      task: 'Build a non-root Alpine Dockerfile, add .dockerignore, and test locally with docker compose up --build.'
+    });
+  }
+  if (pillarsById.iac.score < 15) {
+    roadmap.push({
+      skill: 'Terraform & IaC',
+      task: 'Practice terraform init, fmt, validate, and plan with separate dev.tfvars and prod.tfvars.'
+    });
+  }
+  if (pillarsById.observability.score < 10) {
+    roadmap.push({
+      skill: 'Observability & Reliability',
+      task: 'Implement /health readiness probes and Prometheus /metrics counters, then test alert thresholds.'
+    });
+  }
+  if (roadmap.length === 0) {
+    roadmap.push({
+      skill: 'Production Operations',
+      task: 'Deploy to a live cloud environment and practice incident debugging, log tracing, and rollback drills.'
+    });
+  }
+  return roadmap;
+}
+
 function scanRepository(targetDir) {
   const resolvedDir = path.resolve(targetDir);
   if (!fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) {
@@ -267,6 +302,7 @@ function scanRepository(targetDir) {
   const resumeBullets = generateResumeBullets(pillarsById);
   const interviewQuestions = generateInterviewQuestions(pillarsById, detectedStack);
   const starterTemplates = generateStarterTemplates(pillarsById, detectedStack);
+  const practiceRoadmap = generatePracticeRoadmap(pillarsById);
 
   return {
     target: resolvedDir,
@@ -283,7 +319,8 @@ function scanRepository(targetDir) {
     recommendations,
     resumeBullets,
     interviewQuestions,
-    starterTemplates
+    starterTemplates,
+    practiceRoadmap
   };
 }
 

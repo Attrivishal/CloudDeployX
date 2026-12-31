@@ -33,6 +33,7 @@ test('CloudDeployX Repo Readiness Scanner', async (t) => {
       assert.ok(report.recommendations.some((r) => r.message.includes('node:20-alpine')));
       assert.ok(report.starterTemplates.some((tpl) => tpl.filename === 'Dockerfile'));
       assert.ok(report.starterTemplates.some((tpl) => tpl.filename === '.github/workflows/ci.yml'));
+      assert.ok(Array.isArray(report.practiceRoadmap) && report.practiceRoadmap.length > 0);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

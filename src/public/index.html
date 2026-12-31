@@ -871,6 +871,31 @@
         </div>
         <div id="starterTemplates"></div>
       </div>
+
+      <div class="glass-card">
+        <div class="card-header">
+          <h3 class="card-title">What to Practice Next</h3>
+        </div>
+        <ul id="practiceRoadmap" class="list-clean"></ul>
+      </div>
+    </section>
+
+    <section class="glass-card">
+      <div class="card-header">
+        <h3 class="card-title">Compare Two Repositories Side-by-Side</h3>
+      </div>
+      <form id="compareForm" class="search-form">
+        <div class="input-wrap">
+          <input id="compareInputA" type="text" placeholder="Repo A (e.g. owner/repo-old)" required />
+        </div>
+        <div class="input-wrap">
+          <input id="compareInputB" type="text" placeholder="Repo B (e.g. owner/repo-new)" required />
+        </div>
+        <button id="compareBtn" class="btn-primary" type="submit">Compare</button>
+      </form>
+      <div id="compareStatus" class="status-banner status-loading hidden">Comparing both repositories...</div>
+      <div id="compareError" class="status-banner status-error hidden"></div>
+      <div id="compareResults" class="hidden" style="margin-top:16px;"></div>
     </section>
 
     <section id="activity" class="glass-card">
@@ -1226,10 +1251,68 @@
           tplCard.classList.add('hidden');
         }
 
+        const roadmapList = document.getElementById('practiceRoadmap');
+        const roadmap = data.practiceRoadmap || [];
+        roadmapList.innerHTML = roadmap
+          .map((item) => `<li class="list-item"><span class="tag-ok">${escapeHtml(item.skill)}</span><span>${escapeHtml(item.task)}</span></li>`)
+          .join('');
+
         results.classList.remove('hidden');
         results.classList.add('fade-in');
         if (data.totalScore >= 80) launchConfetti();
-        loadCommunityStats();
+        const compareForm = document.getElementById('compareForm');
+    const compareBtn = document.getElementById('compareBtn');
+    const compareStatus = document.getElementById('compareStatus');
+    const compareError = document.getElementById('compareError');
+    const compareResults = document.getElementById('compareResults');
+
+    compareForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      compareError.classList.add('hidden');
+      compareResults.classList.add('hidden');
+      compareStatus.classList.remove('hidden');
+      compareBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/compare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            targetA: document.getElementById('compareInputA').value.trim(),
+            targetB: document.getElementById('compareInputB').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Comparison failed');
+
+        const deltaSign = data.overallDelta > 0 ? `+${data.overallDelta}` : String(data.overallDelta);
+        const rows = data.pillarDiffs.map((d) => {
+          const s = d.delta > 0 ? `+${d.delta}` : String(d.delta);
+          return `<li class="list-item" style="justify-content:space-between;">
+            <span>${escapeHtml(d.label)}</span>
+            <span class="bar-score">A: ${d.scoreA}/${d.maxScore} · B: ${d.scoreB}/${d.maxScore} (${s})</span>
+          </li>`;
+        }).join('');
+
+        compareResults.innerHTML = `
+          <div class="meta-pill" style="margin-bottom:12px;">
+            <strong>Repo A:</strong> ${data.repoA.totalScore}/100 &nbsp;|&nbsp;
+            <strong>Repo B:</strong> ${data.repoB.totalScore}/100 &nbsp;|&nbsp;
+            <strong>Delta (B - A):</strong> ${deltaSign} pts
+          </div>
+          <ul class="list-clean">${rows}</ul>
+        `;
+        compareResults.classList.remove('hidden');
+      } catch (err) {
+        compareError.textContent = err.message;
+        compareError.classList.remove('hidden');
+      } finally {
+        compareStatus.classList.add('hidden');
+        compareBtn.disabled = false;
+      }
+    });
+
+    loadCommunityStats();
       } catch (err) {
         errorBox.textContent = err.message;
         errorBox.classList.remove('hidden');
@@ -1237,6 +1320,58 @@
         loadingBox.classList.add('hidden');
         btn.disabled = false;
         btn.textContent = 'Scan Repository';
+      }
+    });
+
+    const compareForm = document.getElementById('compareForm');
+    const compareBtn = document.getElementById('compareBtn');
+    const compareStatus = document.getElementById('compareStatus');
+    const compareError = document.getElementById('compareError');
+    const compareResults = document.getElementById('compareResults');
+
+    compareForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      compareError.classList.add('hidden');
+      compareResults.classList.add('hidden');
+      compareStatus.classList.remove('hidden');
+      compareBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/compare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            targetA: document.getElementById('compareInputA').value.trim(),
+            targetB: document.getElementById('compareInputB').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Comparison failed');
+
+        const deltaSign = data.overallDelta > 0 ? `+${data.overallDelta}` : String(data.overallDelta);
+        const rows = data.pillarDiffs.map((d) => {
+          const s = d.delta > 0 ? `+${d.delta}` : String(d.delta);
+          return `<li class="list-item" style="justify-content:space-between;">
+            <span>${escapeHtml(d.label)}</span>
+            <span class="bar-score">A: ${d.scoreA}/${d.maxScore} · B: ${d.scoreB}/${d.maxScore} (${s})</span>
+          </li>`;
+        }).join('');
+
+        compareResults.innerHTML = `
+          <div class="meta-pill" style="margin-bottom:12px;">
+            <strong>Repo A:</strong> ${data.repoA.totalScore}/100 &nbsp;|&nbsp;
+            <strong>Repo B:</strong> ${data.repoB.totalScore}/100 &nbsp;|&nbsp;
+            <strong>Delta (B - A):</strong> ${deltaSign} pts
+          </div>
+          <ul class="list-clean">${rows}</ul>
+        `;
+        compareResults.classList.remove('hidden');
+      } catch (err) {
+        compareError.textContent = err.message;
+        compareError.classList.remove('hidden');
+      } finally {
+        compareStatus.classList.add('hidden');
+        compareBtn.disabled = false;
       }
     });
 
