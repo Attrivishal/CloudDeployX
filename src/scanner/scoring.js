@@ -145,6 +145,44 @@ function personalizeRecommendations(recommendations, detectedStack) {
   });
 }
 
+function generateInterviewQuestions(pillarsById, detectedStack) {
+  const questions = [];
+  const { cicd, docker, iac, observability, hygiene } = pillarsById;
+
+  if (cicd.score >= 6) {
+    questions.push({
+      topic: 'CI/CD',
+      question: 'How do you prevent supply-chain attacks and overly broad token access in your GitHub Actions workflows?'
+    });
+  }
+  if (docker.score >= 5) {
+    questions.push({
+      topic: 'Docker',
+      question: 'Why is running containers as a non-root USER with a pinned Alpine/distroless base image important in production?'
+    });
+  }
+  if (iac.score >= 10 || detectedStack.includes('Terraform')) {
+    questions.push({
+      topic: 'Terraform / IaC',
+      question: 'How do you manage remote Terraform state, state locking, and environment isolation between dev and prod?'
+    });
+  }
+  if (observability.score >= 5) {
+    questions.push({
+      topic: 'Observability',
+      question: 'What is the difference between a /health readiness probe and Prometheus /metrics, and how do you alert on failures?'
+    });
+  }
+  if (hygiene.score >= 7) {
+    questions.push({
+      topic: 'Testing & Security',
+      question: 'How do you ensure secrets are never leaked into git history and automated tests gate every pull request?'
+    });
+  }
+
+  return questions;
+}
+
 function scanRepository(targetDir) {
   const resolvedDir = path.resolve(targetDir);
   if (!fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) {
@@ -179,6 +217,7 @@ function scanRepository(targetDir) {
     .sort((a, b) => b.points - a.points);
   const recommendations = personalizeRecommendations(rawRecommendations, detectedStack);
   const resumeBullets = generateResumeBullets(pillarsById);
+  const interviewQuestions = generateInterviewQuestions(pillarsById, detectedStack);
 
   return {
     target: resolvedDir,
@@ -193,7 +232,8 @@ function scanRepository(targetDir) {
     pillars,
     signals,
     recommendations,
-    resumeBullets
+    resumeBullets,
+    interviewQuestions
   };
 }
 

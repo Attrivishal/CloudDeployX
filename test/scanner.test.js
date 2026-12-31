@@ -78,6 +78,7 @@ test('CloudDeployX Repo Readiness Scanner', async (t) => {
       assert.ok(report.totalScore >= 90, `Expected >= 90, got ${report.totalScore}`);
       assert.strictEqual(report.rating, 'PRODUCTION-GRADE');
       assert.ok(report.resumeBullets.length >= 4);
+      assert.ok(report.interviewQuestions.length >= 4);
 
       const md = formatMarkdown(report);
       assert.match(md, /# CloudDeployX Repo Readiness Report/);

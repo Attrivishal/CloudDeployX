@@ -857,6 +857,13 @@
         </div>
         <ul id="bullets" class="list-clean"></ul>
       </div>
+
+      <div class="glass-card">
+        <div class="card-header">
+          <h3 class="card-title">Interview Prep Questions for This Repo</h3>
+        </div>
+        <ul id="interviewQuestions" class="list-clean"></ul>
+      </div>
     </section>
 
     <section id="activity" class="glass-card">
@@ -1177,6 +1184,12 @@
         bulletList.innerHTML = lastBullets
           .map((b) => `<li class="list-item"><span>${escapeHtml(b)}</span></li>`)
           .join('') || '<li class="list-item"><span>Add CI/CD, Docker, or IaC foundations to generate resume bullets.</span></li>';
+
+        const qList = document.getElementById('interviewQuestions');
+        const questions = data.interviewQuestions || [];
+        qList.innerHTML = questions
+          .map((q) => `<li class="list-item"><span class="tag-ok">${escapeHtml(q.topic)}</span><span>${escapeHtml(q.question)}</span></li>`)
+          .join('') || '<li class="list-item"><span>Add CI/CD, Docker, or IaC files to unlock tailored interview questions.</span></li>';
 
         results.classList.remove('hidden');
         results.classList.add('fade-in');

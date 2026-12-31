@@ -83,6 +83,14 @@ function formatTerminal(report) {
     }
   }
 
+  if (report.interviewQuestions && report.interviewQuestions.length > 0) {
+    lines.push('');
+    lines.push(`  ${styles.bold}Interview Prep Questions for This Repo:${styles.reset}`);
+    for (const q of report.interviewQuestions) {
+      lines.push(`    ${styles.cyan}[${q.topic}]${styles.reset} ${q.question}`);
+    }
+  }
+
   if (report.realityCheck) {
     lines.push('');
     lines.push(`  ${styles.yellow}${report.realityCheck}${styles.reset}`);
@@ -141,6 +149,15 @@ function formatMarkdown(report) {
     lines.push('');
     for (const bullet of report.resumeBullets) {
       lines.push(`- ${bullet}`);
+    }
+  }
+
+  if (report.interviewQuestions && report.interviewQuestions.length > 0) {
+    lines.push('');
+    lines.push('## Interview Prep Questions');
+    lines.push('');
+    for (const q of report.interviewQuestions) {
+      lines.push(`- **[${q.topic}]** ${q.question}`);
     }
   }
 
