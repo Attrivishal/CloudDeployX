@@ -5,7 +5,11 @@ import { evaluateAssessment, type EvidenceItem } from '@roleready/assessment-eng
 import type { RoleDefinition } from '@roleready/shared';
 import type { SkillTaxonomy } from '@roleready/role-engine';
 import { authenticate } from '../middleware/auth.js';
-import type { AssessmentRepository, StoredAssessmentRecord } from '../repositories/types.js';
+import type {
+  AssessmentRepository,
+  JobDescriptionRepository,
+  StoredAssessmentRecord
+} from '../repositories/types.js';
 
 const EvidenceInputSchema = z.object({
   skillId: z.string().min(1).max(100),
@@ -27,6 +31,7 @@ const EvidenceInputSchema = z.object({
 
 const CreateAssessmentSchema = z.object({
   roleId: z.string().min(1).max(100),
+  jobDescriptionId: z.string().uuid().optional(),
   evidence: z.array(EvidenceInputSchema).max(200)
 });
 
@@ -35,7 +40,8 @@ export function createAssessmentsRouter(
   taxonomy: SkillTaxonomy,
   sessionSecret: string,
   assessmentsRepo: AssessmentRepository,
-  persistenceMode: 'postgresql' | 'in_memory_dev_mode'
+  persistenceMode: 'postgresql' | 'in_memory_dev_mode',
+  jobDescriptionsRepo?: JobDescriptionRepository
 ): Router {
   const router = Router();
   const skillNames = Object.fromEntries(taxonomy.skills.map((s) => [s.skill_id, s.name]));
@@ -101,6 +107,32 @@ export function createAssessmentsRouter(
         return;
       }
 
+      let verifiedJdId: string | null = null;
+      if (parsed.data.jobDescriptionId && jobDescriptionsRepo) {
+        const jd = await jobDescriptionsRepo.findById(parsed.data.jobDescriptionId);
+        if (!jd) {
+          res.status(404).json({
+            success: false,
+            error: {
+              code: 'JOB_DESCRIPTION_NOT_FOUND',
+              message: `Job description '${parsed.data.jobDescriptionId}' not found.`
+            }
+          });
+          return;
+        }
+        if (jd.ownerUserId !== userId) {
+          res.status(403).json({
+            success: false,
+            error: {
+              code: 'FORBIDDEN',
+              message: 'You do not have access to this job description.'
+            }
+          });
+          return;
+        }
+        verifiedJdId = jd.id;
+      }
+
       const now = new Date().toISOString();
       const evidenceItems: EvidenceItem[] = parsed.data.evidence.map((e) => ({
         id: crypto.randomUUID(),
@@ -110,12 +142,18 @@ export function createAssessmentsRouter(
 
       const result = evaluateAssessment(role, evidenceItems, skillNames);
       const id = crypto.randomUUID();
-      await assessmentsRepo.create({ id, ownerUserId: userId, createdAt: now, result });
+      await assessmentsRepo.create({
+        id,
+        ownerUserId: userId,
+        jobDescriptionId: verifiedJdId,
+        createdAt: now,
+        result
+      });
 
       res.status(201).json({
         success: true,
-        data: { id, createdAt: now, ...result },
-        meta: { persistenceMode }
+        data: { id, createdAt: now, jobDescriptionId: verifiedJdId, ...result },
+        meta: { persistenceMode, jobDescriptionId: verifiedJdId }
       });
     } catch (err) {
       next(err);

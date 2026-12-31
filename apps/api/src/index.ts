@@ -67,7 +67,14 @@ export function createApp(options: CreateAppOptions = {}) {
   );
   app.use(
     '/api/v1/assessments',
-    createAssessmentsRouter(roles, taxonomy, env.SESSION_SECRET, repos.assessments, repos.mode)
+    createAssessmentsRouter(
+      roles,
+      taxonomy,
+      env.SESSION_SECRET,
+      repos.assessments,
+      repos.mode,
+      repos.jobDescriptions
+    )
   );
   app.use(
     '/api/v1/repositories',

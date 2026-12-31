@@ -13,6 +13,7 @@ export interface StoredUserRecord {
 export interface StoredAssessmentRecord {
   id: string;
   ownerUserId: string;
+  jobDescriptionId?: string | null;
   createdAt: string;
   result: AssessmentOutput;
 }

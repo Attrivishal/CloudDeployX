@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bar,
@@ -19,6 +19,7 @@ import {
   apiFetch,
   type AssessmentReport,
   type AssessmentSummary,
+  type JobDescriptionRecord,
   type RoleSummary
 } from '../services/api';
 
@@ -31,14 +32,30 @@ const STATE_COLORS: Record<string, string> = {
 };
 
 export default function DashboardPage() {
-  const [roleId, setRoleId] = useState('junior-devops-engineer');
+  const [searchParams] = useSearchParams();
+  const initialRoleId = searchParams.get('roleId') || 'junior-devops-engineer';
+  const activeJdId = searchParams.get('jdId');
+
+  const [roleId, setRoleId] = useState(initialRoleId);
   const [creating, setCreating] = useState(false);
   const [selectedReport, setSelectedReport] = useState<AssessmentReport | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const paramRole = searchParams.get('roleId');
+    if (paramRole) setRoleId(paramRole);
+  }, [searchParams]);
+
   const rolesQuery = useQuery<RoleSummary[]>({
     queryKey: ['roles', 'all'],
     queryFn: () => apiFetch<RoleSummary[]>('/api/v1/roles')
+  });
+
+  const jdQuery = useQuery<JobDescriptionRecord>({
+    queryKey: ['job-description', activeJdId],
+    queryFn: () => apiFetch<JobDescriptionRecord>(`/api/v1/job-descriptions/${activeJdId}`),
+    enabled: Boolean(activeJdId),
+    retry: false
   });
 
   const historyQuery = useQuery<AssessmentSummary[]>({
@@ -55,6 +72,7 @@ export default function DashboardPage() {
         method: 'POST',
         body: JSON.stringify({
           roleId,
+          jobDescriptionId: activeJdId || undefined,
           evidence: [
             {
               skillId: 'ci-cd-pipelines',
@@ -138,6 +156,16 @@ export default function DashboardPage() {
       </div>
 
       <form onSubmit={runSampleAssessment} className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        {activeJdId && jdQuery.data && (
+          <div className="mb-3 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-200">
+            Using Job Description context: <strong>{jdQuery.data.title || 'Untitled JD'}</strong> ({jdQuery.data.detectedSeniority || 'unspecified'}, {jdQuery.data.requiredSkills.length} required skills)
+          </div>
+        )}
+        {activeJdId && jdQuery.isError && (
+          <div className="mb-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+            Selected Job Description could not be loaded.
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <select
             aria-label="Target role"

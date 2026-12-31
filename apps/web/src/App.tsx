@@ -5,6 +5,7 @@ import { getToken, setToken } from './services/api';
 
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const RolesPage = lazy(() => import('./pages/RolesPage'));
+const JobDescriptionsPage = lazy(() => import('./pages/JobDescriptionsPage'));
 const ResumePage = lazy(() => import('./pages/ResumePage'));
 const RepositoriesPage = lazy(() => import('./pages/RepositoriesPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -96,6 +97,7 @@ export default function App() {
           </Link>
           <nav className="flex flex-wrap items-center gap-4 text-sm text-slate-300">
             <Link to="/roles" className="hover:text-white">Roles</Link>
+            <Link to="/job-descriptions" className="hover:text-white">Job Descriptions</Link>
             <Link to="/resume" className="hover:text-white">Resume</Link>
             <Link to="/repositories" className="hover:text-white">Repositories</Link>
             <Link to="/dashboard" className="hover:text-white">Dashboard</Link>
@@ -117,6 +119,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/auth" element={<AuthPage onAuth={() => setSignedIn(true)} />} />
             <Route path="/roles" element={<RolesPage />} />
+            <Route path="/job-descriptions" element={<JobDescriptionsPage />} />
             <Route path="/resume" element={<ResumePage />} />
             <Route path="/repositories" element={<RepositoriesPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />

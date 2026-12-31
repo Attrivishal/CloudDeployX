@@ -111,3 +111,35 @@ export interface ResumeSummary {
   sha256: string;
   createdAt: string;
 }
+
+export interface JobDescriptionSkillMatch {
+  skillId: string;
+  skillName: string;
+  matchedAliases: string[];
+  ambiguous: boolean;
+  excerpts: string[];
+}
+
+export interface RoleMatchResult {
+  roleId: string;
+  title: string;
+  domain: string;
+  seniority: string;
+  version: string;
+  provisional: boolean;
+  matchScore: number;
+  coveragePercent: number;
+  matchedSkills: string[];
+  missingSkills: Array<{ skillId: string; importance: string; requiredLevel: string }>;
+  explanation: string;
+}
+
+export interface JobDescriptionRecord {
+  id: string;
+  title: string | null;
+  detectedSeniority: string | null;
+  requiredSkills: JobDescriptionSkillMatch[];
+  preferredSkills: JobDescriptionSkillMatch[];
+  roleComparison: RoleMatchResult | null;
+  createdAt: string;
+}

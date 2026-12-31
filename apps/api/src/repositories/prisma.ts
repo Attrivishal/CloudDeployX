@@ -131,6 +131,7 @@ export function createPrismaRepositories(databaseUrl: string): PrismaAppReposito
   function mapAssessmentRow(row: {
     id: string;
     userId: string;
+    jobDescriptionId: string | null;
     createdAt: Date;
     role: { slug: string; title: string };
     roleVersion: { version: string; isProvisional: boolean };
@@ -219,6 +220,7 @@ export function createPrismaRepositories(databaseUrl: string): PrismaAppReposito
     return {
       id: row.id,
       ownerUserId: row.userId,
+      jobDescriptionId: row.jobDescriptionId,
       createdAt: row.createdAt.toISOString(),
       result
     };
@@ -250,6 +252,7 @@ export function createPrismaRepositories(databaseUrl: string): PrismaAppReposito
             roleId: role.id,
             roleVersionId: roleVersion.id,
             assessmentVersionId: av.id,
+            jobDescriptionId: record.jobDescriptionId ?? null,
             status: 'COMPLETED',
             completedAt: new Date(record.createdAt),
             result: {

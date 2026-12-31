@@ -236,4 +236,62 @@ test.describe('RoleReady Live End-to-End Journeys', () => {
     });
     expect(assessForbiddenB.status()).toBe(403);
   });
+
+  test('Job Description Intelligence UI: validation, analysis, reload/reopen, and assessment integration', async ({
+    page
+  }) => {
+    const email = uniqueEmail('jdui');
+    await page.goto('/auth');
+    await page.getByLabel('Full Name').fill('E2E JD UI User');
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill('strong-e2e-password-123');
+    await page.getByRole('button', { name: 'Create Account' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    // Open Job Description Intelligence UI
+    await page.getByRole('link', { name: 'Job Descriptions', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Job Description Intelligence' })).toBeVisible();
+
+    // Validation error on short input
+    await page.getByLabel('Job Description Text').fill('Too short');
+    await page.getByRole('button', { name: 'Analyze Job Description' }).click();
+    await expect(page.getByText(/at least 20 characters/i)).toBeVisible();
+
+    // Submit real JD
+    await page.getByLabel('Job Title (optional)').fill('Junior DevOps Engineer UI');
+    await page.getByLabel('Compare Against RoleReady Role').selectOption('junior-devops-engineer');
+    await page
+      .getByLabel('Job Description Text')
+      .fill(
+        'Requirements:\n- Experience with Docker, Terraform, Linux, and GitHub Actions CI/CD.\nNice to have:\n- Prometheus and Grafana observability.'
+      );
+    await page.getByRole('button', { name: 'Analyze Job Description' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Junior DevOps Engineer UI' })).toBeVisible();
+    await expect(page.getByText(/Role Comparison: Junior DevOps Engineer/i)).toBeVisible();
+    await expect(page.getByText(/not a prediction of hiring/i)).toBeVisible();
+
+    // Reload and reopen persisted JD from PostgreSQL
+    await page.reload();
+    await page.getByRole('button', { name: /Junior DevOps Engineer UI/i }).click();
+    await expect(page.getByRole('heading', { name: 'Junior DevOps Engineer UI' })).toBeVisible();
+
+    // Navigate into Dashboard with real roleId + jdId
+    await page.getByRole('link', { name: 'Start Assessment for This Role' }).click();
+    await expect(page).toHaveURL(/\/dashboard\?roleId=junior-devops-engineer&jdId=/);
+    await expect(page.getByText(/Using Job Description context:/i)).toBeVisible();
+
+    // Verify assessment API receives and returns jobDescriptionId
+    const [assessResponse] = await Promise.all([
+      page.waitForResponse(
+        (res) => res.url().includes('/api/v1/assessments') && res.request().method() === 'POST'
+      ),
+      page.getByRole('button', { name: 'Run Assessment' }).click()
+    ]);
+    expect(assessResponse.status()).toBe(201);
+    const body = await assessResponse.json();
+    expect(body.data.jobDescriptionId).toBeTruthy();
+    expect(body.meta.jobDescriptionId).toBe(body.data.jobDescriptionId);
+    await expect(page.getByText('Overall Readiness')).toBeVisible();
+  });
 });
