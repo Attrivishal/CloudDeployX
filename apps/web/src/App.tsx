@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getToken, setToken } from './services/api';
-import AuthPage from './pages/AuthPage';
-import RolesPage from './pages/RolesPage';
-import ResumePage from './pages/ResumePage';
-import RepositoriesPage from './pages/RepositoriesPage';
-import DashboardPage from './pages/DashboardPage';
+
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const RolesPage = lazy(() => import('./pages/RolesPage'));
+const ResumePage = lazy(() => import('./pages/ResumePage'));
+const RepositoriesPage = lazy(() => import('./pages/RepositoriesPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 
 interface HealthPayload {
   success: boolean;
@@ -111,14 +112,16 @@ export default function App() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-6 py-10">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/auth" element={<AuthPage onAuth={() => setSignedIn(true)} />} />
-          <Route path="/roles" element={<RolesPage />} />
-          <Route path="/resume" element={<ResumePage />} />
-          <Route path="/repositories" element={<RepositoriesPage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-        </Routes>
+        <Suspense fallback={<p className="text-sm text-slate-400">Loading view...</p>}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/auth" element={<AuthPage onAuth={() => setSignedIn(true)} />} />
+            <Route path="/roles" element={<RolesPage />} />
+            <Route path="/resume" element={<ResumePage />} />
+            <Route path="/repositories" element={<RepositoriesPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Routes>
+        </Suspense>
       </main>
     </div>
   );

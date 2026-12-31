@@ -70,7 +70,7 @@ export function createApp(options: CreateAppOptions = {}) {
 const isMain = process.argv[1] && (process.argv[1].endsWith('index.js') || process.argv[1].endsWith('index.ts'));
 if (isMain) {
   const { app, env, roles } = createApp();
-  app.listen(env.PORT, () => {
+  const server = app.listen(env.PORT, () => {
     console.log(
       JSON.stringify({
         level: 'info',
@@ -82,4 +82,14 @@ if (isMain) {
       })
     );
   });
+
+  const shutdown = (signal: string) => {
+    console.log(JSON.stringify({ level: 'info', event: 'shutdown_started', signal, timestamp: new Date().toISOString() }));
+    server.close(() => {
+      console.log(JSON.stringify({ level: 'info', event: 'shutdown_complete', timestamp: new Date().toISOString() }));
+      process.exit(0);
+    });
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
