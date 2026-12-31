@@ -59,6 +59,7 @@ export default function ResumePage() {
       <form onSubmit={handleUpload} className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6">
         <div className="flex flex-wrap items-center gap-4">
           <input
+            aria-label="Resume file"
             type="file"
             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             onChange={(e) => setFile(e.target.files?.[0] || null)}

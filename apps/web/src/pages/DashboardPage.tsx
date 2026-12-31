@@ -140,6 +140,7 @@ export default function DashboardPage() {
       <form onSubmit={runSampleAssessment} className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
         <div className="flex flex-wrap items-center gap-3">
           <select
+            aria-label="Target role"
             value={roleId}
             onChange={(e) => setRoleId(e.target.value)}
             className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"

@@ -48,7 +48,9 @@ export async function extractResumeText(buffer: Buffer): Promise<{
   let text = '';
   try {
     if (fileType === 'pdf') {
-      const parsed = await pdfParse(buffer);
+      // Pass a standalone zero-offset Uint8Array copy because pdf-parse's bundled pdf.js
+      // misreads Node pooled Buffer slices (from multer/fs) with XRef/token errors.
+      const parsed = await pdfParse(Uint8Array.from(buffer) as unknown as Buffer);
       text = parsed.text || '';
     } else {
       const parsed = await mammoth.extractRawText({ buffer });

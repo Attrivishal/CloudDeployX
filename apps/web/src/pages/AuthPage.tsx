@@ -64,8 +64,9 @@ export default function AuthPage({ onAuth }: { onAuth: () => void }) {
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         {mode === 'register' && (
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Full Name</label>
+            <label htmlFor="auth-full-name" className="mb-1 block text-xs font-medium text-slate-300">Full Name</label>
             <input
+              id="auth-full-name"
               type="text"
               required
               minLength={2}
@@ -77,8 +78,9 @@ export default function AuthPage({ onAuth }: { onAuth: () => void }) {
           </div>
         )}
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-300">Email</label>
+          <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-slate-300">Email</label>
           <input
+            id="auth-email"
             type="email"
             required
             value={email}
@@ -88,8 +90,9 @@ export default function AuthPage({ onAuth }: { onAuth: () => void }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-300">Password</label>
+          <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-slate-300">Password</label>
           <input
+            id="auth-password"
             type="password"
             required
             minLength={mode === 'register' ? 10 : 1}
