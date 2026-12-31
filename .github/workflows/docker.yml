@@ -1,3 +1,4 @@
+# CD container pipeline: builds multi-platform image with Buildx GHA caching and tags releases by commit SHA + latest.
 name: CloudDeployX Docker CI/CD
 
 on:

@@ -1,3 +1,4 @@
+# Main CI quality gate: verifies lint, unit tests, YAML exercises, readiness score, and Docker build on every push/PR.
 name: CloudDeployX Exercise Grader
 
 on:

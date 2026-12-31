@@ -1,3 +1,4 @@
+# Reusable Composite GitHub Action: lets any repository run CloudDeployX in CI, post PR comments, and enforce min-score.
 name: 'CloudDeployX Repo Readiness Scanner'
 description: 'Audits a repository for Cloud, DevOps, SRE, and DevSecOps readiness and posts a Markdown summary.'
 author: 'Attrivishal'

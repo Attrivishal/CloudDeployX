@@ -1,3 +1,4 @@
+# Pinned Alpine base image reduces image size and OS vulnerabilities; git enables remote GitHub scanning.
 FROM node:20-alpine
 
 RUN apk add --no-cache git

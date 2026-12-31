@@ -1,3 +1,4 @@
+# IaC validation pipeline: enforces Terraform formatting and syntax validity whenever infra/ changes.
 name: CloudDeployX Terraform CI
 
 on:
