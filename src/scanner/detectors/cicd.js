@@ -2,6 +2,7 @@ const YAML = require('yaml');
 
 /**
  * Evaluates CI/CD workflows and pipeline security practices.
+ * Why: Automated tests, caching, least-privilege permissions, and pinned actions prevent broken builds and supply-chain attacks.
  */
 function detectCicd(ctx) {
   const workflowFiles = ctx.files.filter(

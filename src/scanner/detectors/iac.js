@@ -1,5 +1,6 @@
 /**
  * Evaluates Infrastructure as Code (IaC) and container orchestration definitions.
+ * Why: Declarative IaC (Terraform/K8s/Compose) with environment separation makes cloud deployments repeatable and auditable.
  */
 function detectIac(ctx) {
   const terraformFiles = ctx.files.filter((f) => /\.tf$/i.test(f));

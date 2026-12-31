@@ -1,5 +1,6 @@
 /**
  * Evaluates automated tests, linting, documentation, and secret hygiene.
+ * Why: Tests, linters, clear docs, and secret-leak checks are baseline engineering standards for production repositories.
  */
 function detectHygiene(ctx) {
   const testFiles = ctx.files.filter(

@@ -1,5 +1,6 @@
 /**
  * Evaluates Dockerfile hardening and container build hygiene.
+ * Why: Pinned Alpine/distroless images, non-root USER, HEALTHCHECK, and .dockerignore shrink attack surface and build size.
  */
 function detectDocker(ctx) {
   const dockerfiles = ctx.files.filter((f) => /(^|\/)Dockerfile(\.[^/]+)?$/i.test(f));

@@ -6,7 +6,10 @@ const { execFileSync } = require('child_process');
 const { scanRepository } = require('./scoring');
 const { formatTerminal, formatMarkdown, formatJson } = require('./reporter');
 
+// CLI entry point for CloudDeployX Repo Readiness Scanner.
+// Supports local directories, GitHub URLs, and owner/repo slugs without manual cloning.
 function isRemoteTarget(target) {
+  // Explicit URLs are always remote; existing local paths take precedence over owner/repo slugs.
   if (/^(https?:\/\/|git@|ssh:\/\/)/i.test(target)) {
     return true;
   }

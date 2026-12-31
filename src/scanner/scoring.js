@@ -7,6 +7,8 @@ const { detectIac } = require('./detectors/iac');
 const { detectObservability } = require('./detectors/observability');
 const { detectHygiene } = require('./detectors/hygiene');
 
+// Weighted role profiles: maps static repository signals to DevOps, Cloud, SRE, and DevSecOps alignment.
+// Note: Static analysis reflects tooling structure, not live production experience.
 const ROLE_WEIGHTS = [
   {
     role: 'DevOps / CI-CD Engineer',

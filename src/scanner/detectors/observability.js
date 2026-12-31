@@ -1,5 +1,6 @@
 /**
  * Evaluates observability, health endpoints, metrics, and alerting signals.
+ * Why: /health probes, Prometheus /metrics, and alerting rules let orchestrators and engineers detect failures early.
  */
 function detectObservability(ctx) {
   const codeAndConfigFiles = ctx.files.filter(

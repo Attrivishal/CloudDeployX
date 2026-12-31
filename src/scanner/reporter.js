@@ -1,3 +1,4 @@
+// Output formatters for Terminal (human-readable), Markdown (PRs/READMEs), and JSON (CI/API).
 const styles = {
   reset: '\x1b[0m',
   bold: '\x1b[1m',
