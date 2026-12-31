@@ -1,11 +1,21 @@
-import { PrismaClient, type ConfidenceLevel, type EvidenceState, type ImportanceLevel } from '@prisma/client';
+import {
+  Prisma,
+  PrismaClient,
+  type ConfidenceLevel,
+  type EvidenceState,
+  type ImportanceLevel
+} from '@prisma/client';
 import type { AssessmentOutput } from '@roleready/assessment-engine';
 import type {
   AppRepositories,
   AssessmentRepository,
+  JobDescriptionRepository,
   RepositoryStore,
+  ResumeRepository,
   StoredAssessmentRecord,
+  StoredJobDescriptionRecord,
   StoredRepositoryRecord,
+  StoredResumeRecord,
   StoredUserRecord,
   UserRepository
 } from './types.js';
@@ -403,12 +413,135 @@ export function createPrismaRepositories(databaseUrl: string): PrismaAppReposito
     }
   };
 
+  function mapResumeRow(row: {
+    id: string;
+    userId: string;
+    originalName: string;
+    mimeType: string;
+    sizeBytes: number;
+    storageKey: string;
+    extractedText: string | null;
+    sha256: string;
+    createdAt: Date;
+  }): StoredResumeRecord {
+    return {
+      id: row.id,
+      ownerUserId: row.userId,
+      originalName: row.originalName,
+      fileType: row.mimeType.includes('pdf') ? 'pdf' : 'docx',
+      sizeBytes: row.sizeBytes,
+      sha256: row.sha256,
+      storageKey: row.storageKey,
+      extractedText: row.extractedText || '',
+      createdAt: row.createdAt.toISOString()
+    };
+  }
+
+  const resumes: ResumeRepository = {
+    async create(record) {
+      const mimeType =
+        record.fileType === 'pdf'
+          ? 'application/pdf'
+          : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      const row = await prisma.resume.create({
+        data: {
+          id: record.id,
+          userId: record.ownerUserId,
+          originalName: record.originalName,
+          mimeType,
+          sizeBytes: record.sizeBytes,
+          storageKey: record.storageKey,
+          extractedText: record.extractedText,
+          sha256: record.sha256,
+          createdAt: new Date(record.createdAt)
+        }
+      });
+      return mapResumeRow(row);
+    },
+
+    async findById(id) {
+      const row = await prisma.resume.findUnique({ where: { id } });
+      return row ? mapResumeRow(row) : null;
+    },
+
+    async listByUser(userId) {
+      const rows = await prisma.resume.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' }
+      });
+      return rows.map(mapResumeRow);
+    }
+  };
+
+  function mapJobDescriptionRow(row: {
+    id: string;
+    userId: string;
+    title: string | null;
+    rawText: string;
+    extractedData: Prisma.JsonValue;
+    createdAt: Date;
+  }): StoredJobDescriptionRecord {
+    const data =
+      row.extractedData && typeof row.extractedData === 'object' && !Array.isArray(row.extractedData)
+        ? (row.extractedData as Record<string, unknown>)
+        : {};
+    return {
+      id: row.id,
+      ownerUserId: row.userId,
+      title: row.title,
+      rawText: row.rawText,
+      detectedSeniority: typeof data.detectedSeniority === 'string' ? data.detectedSeniority : null,
+      requiredSkills: Array.isArray(data.requiredSkills) ? data.requiredSkills : [],
+      preferredSkills: Array.isArray(data.preferredSkills) ? data.preferredSkills : [],
+      roleComparison: data.roleComparison ?? null,
+      createdAt: row.createdAt.toISOString()
+    };
+  }
+
+  const jobDescriptions: JobDescriptionRepository = {
+    async create(record) {
+      const extractedData = {
+        detectedSeniority: record.detectedSeniority,
+        requiredSkills: record.requiredSkills,
+        preferredSkills: record.preferredSkills,
+        roleComparison: record.roleComparison
+      } as Prisma.InputJsonValue;
+
+      const row = await prisma.jobDescription.create({
+        data: {
+          id: record.id,
+          userId: record.ownerUserId,
+          title: record.title,
+          rawText: record.rawText,
+          extractedData,
+          createdAt: new Date(record.createdAt)
+        }
+      });
+      return mapJobDescriptionRow(row);
+    },
+
+    async findById(id) {
+      const row = await prisma.jobDescription.findUnique({ where: { id } });
+      return row ? mapJobDescriptionRow(row) : null;
+    },
+
+    async listByUser(userId) {
+      const rows = await prisma.jobDescription.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' }
+      });
+      return rows.map(mapJobDescriptionRow);
+    }
+  };
+
   return {
     mode: 'postgresql',
     prisma,
     users,
     assessments,
     repositories,
+    resumes,
+    jobDescriptions,
     disconnect: () => prisma.$disconnect()
   };
 }

@@ -10,17 +10,8 @@ import {
   validateResumeBuffer
 } from '@roleready/resume-engine';
 import type { SkillTaxonomy } from '@roleready/role-engine';
-
-interface StoredResume {
-  id: string;
-  originalName: string;
-  fileType: 'pdf' | 'docx';
-  sizeBytes: number;
-  sha256: string;
-  storageKey: string;
-  extractedText: string;
-  createdAt: string;
-}
+import { authenticate } from '../middleware/auth.js';
+import type { ResumeRepository, StoredResumeRecord } from '../repositories/types.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -30,14 +21,21 @@ const upload = multer({
   }
 });
 
-export function createResumesRouter(taxonomy: SkillTaxonomy, localStorageDir: string): Router {
+export function createResumesRouter(
+  taxonomy: SkillTaxonomy,
+  localStorageDir: string,
+  sessionSecret: string,
+  resumesRepo: ResumeRepository
+): Router {
   const router = Router();
-  const resumes = new Map<string, StoredResume>();
 
-  router.get('/', (_req, res) => {
-    const items = [...resumes.values()]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map((r) => ({
+  router.get('/', async (req, res, next) => {
+    try {
+      const userId = authenticate(req, res, sessionSecret);
+      if (!userId) return;
+
+      const records = await resumesRepo.listByUser(userId);
+      const items = records.map((r) => ({
         id: r.id,
         originalName: r.originalName,
         fileType: r.fileType,
@@ -46,15 +44,21 @@ export function createResumesRouter(taxonomy: SkillTaxonomy, localStorageDir: st
         createdAt: r.createdAt
       }));
 
-    res.json({
-      success: true,
-      data: items,
-      meta: { total: items.length }
-    });
+      res.json({
+        success: true,
+        data: items,
+        meta: { total: items.length }
+      });
+    } catch (err) {
+      next(err);
+    }
   });
 
   router.post('/', upload.single('file'), async (req, res) => {
     try {
+      const userId = authenticate(req, res, sessionSecret);
+      if (!userId) return;
+
       if (!req.file || !req.file.buffer) {
         res.status(400).json({
           success: false,
@@ -72,8 +76,9 @@ export function createResumesRouter(taxonomy: SkillTaxonomy, localStorageDir: st
       fs.mkdirSync(localStorageDir, { recursive: true });
       fs.writeFileSync(path.join(localStorageDir, safeName), req.file.buffer);
 
-      const record: StoredResume = {
+      const record: StoredResumeRecord = {
         id,
+        ownerUserId: userId,
         originalName: path.basename(req.file.originalname),
         fileType,
         sizeBytes: req.file.size,
@@ -82,7 +87,7 @@ export function createResumesRouter(taxonomy: SkillTaxonomy, localStorageDir: st
         extractedText: extracted.text,
         createdAt: new Date().toISOString()
       };
-      resumes.set(id, record);
+      await resumesRepo.create(record);
 
       res.status(201).json({
         success: true,
@@ -104,26 +109,42 @@ export function createResumesRouter(taxonomy: SkillTaxonomy, localStorageDir: st
     }
   });
 
-  router.post('/:id/analyze', (req, res) => {
-    const record = resumes.get(req.params.id);
-    if (!record) {
-      res.status(404).json({
-        success: false,
-        error: { code: 'RESUME_NOT_FOUND', message: `Resume '${req.params.id}' not found.` }
-      });
-      return;
-    }
+  router.post('/:id/analyze', async (req, res, next) => {
+    try {
+      const userId = authenticate(req, res, sessionSecret);
+      if (!userId) return;
 
-    const analysis = analyzeResumeText(record.extractedText, taxonomy);
-    res.json({
-      success: true,
-      data: {
-        resumeId: record.id,
-        fileType: record.fileType,
-        originalName: record.originalName,
-        ...analysis
+      const id = String(req.params.id);
+      const record = await resumesRepo.findById(id);
+      if (!record) {
+        res.status(404).json({
+          success: false,
+          error: { code: 'RESUME_NOT_FOUND', message: `Resume '${id}' not found.` }
+        });
+        return;
       }
-    });
+
+      if (record.ownerUserId !== userId) {
+        res.status(403).json({
+          success: false,
+          error: { code: 'FORBIDDEN', message: 'You do not have access to this resume.' }
+        });
+        return;
+      }
+
+      const analysis = analyzeResumeText(record.extractedText, taxonomy);
+      res.json({
+        success: true,
+        data: {
+          resumeId: record.id,
+          fileType: record.fileType,
+          originalName: record.originalName,
+          ...analysis
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
   });
 
   return router;

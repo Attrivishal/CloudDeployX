@@ -2,7 +2,19 @@ import { createInMemoryRepositories } from './in-memory.js';
 import { createPrismaRepositories } from './prisma.js';
 import type { AppRepositories } from './types.js';
 
-export type { AppRepositories, UserRepository, AssessmentRepository, RepositoryStore } from './types.js';
+export type {
+  AppRepositories,
+  UserRepository,
+  AssessmentRepository,
+  RepositoryStore,
+  ResumeRepository,
+  JobDescriptionRepository,
+  StoredUserRecord,
+  StoredAssessmentRecord,
+  StoredRepositoryRecord,
+  StoredResumeRecord,
+  StoredJobDescriptionRecord
+} from './types.js';
 export { createInMemoryRepositories } from './in-memory.js';
 export { createPrismaRepositories } from './prisma.js';
 

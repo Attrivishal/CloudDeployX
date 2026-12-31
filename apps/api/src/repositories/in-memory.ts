@@ -1,9 +1,13 @@
 import type {
   AppRepositories,
   AssessmentRepository,
+  JobDescriptionRepository,
   RepositoryStore,
+  ResumeRepository,
   StoredAssessmentRecord,
+  StoredJobDescriptionRecord,
   StoredRepositoryRecord,
+  StoredResumeRecord,
   StoredUserRecord,
   UserRepository
 } from './types.js';
@@ -16,6 +20,8 @@ export function createInMemoryRepositories(): AppRepositories {
   const userMap = new Map<string, StoredUserRecord>();
   const assessmentMap = new Map<string, StoredAssessmentRecord>();
   const repoMap = new Map<string, StoredRepositoryRecord>();
+  const resumeMap = new Map<string, StoredResumeRecord>();
+  const jdMap = new Map<string, StoredJobDescriptionRecord>();
 
   const users: UserRepository = {
     async findByEmail(email) {
@@ -65,10 +71,42 @@ export function createInMemoryRepositories(): AppRepositories {
     }
   };
 
+  const resumes: ResumeRepository = {
+    async create(record) {
+      resumeMap.set(record.id, record);
+      return record;
+    },
+    async findById(id) {
+      return resumeMap.get(id) || null;
+    },
+    async listByUser(userId) {
+      return [...resumeMap.values()]
+        .filter((r) => r.ownerUserId === userId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }
+  };
+
+  const jobDescriptions: JobDescriptionRepository = {
+    async create(record) {
+      jdMap.set(record.id, record);
+      return record;
+    },
+    async findById(id) {
+      return jdMap.get(id) || null;
+    },
+    async listByUser(userId) {
+      return [...jdMap.values()]
+        .filter((r) => r.ownerUserId === userId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }
+  };
+
   return {
     mode: 'in_memory_dev_mode',
     users,
     assessments,
-    repositories
+    repositories,
+    resumes,
+    jobDescriptions
   };
 }

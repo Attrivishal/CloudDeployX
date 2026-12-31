@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { loadRoleCatalogue, loadSkillTaxonomy } from '@roleready/role-engine';
 import { loadEnv } from './config/env.js';
 import { apiRateLimiter, errorHandler } from './middleware/security.js';
+import { createRepositories, type AppRepositories } from './repositories/index.js';
 import { createHealthRouter } from './routes/health.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createRolesRouter } from './routes/roles.js';
@@ -21,15 +22,14 @@ const DEFAULT_STORAGE_DIR = path.resolve(__dirname, '../../../data/uploads');
 export interface CreateAppOptions {
   dataDir?: string;
   storageDir?: string;
+  repos?: AppRepositories;
 }
 
 export function createApp(options: CreateAppOptions = {}) {
   const env = loadEnv();
 
   // Fail closed in production if PostgreSQL is not configured.
-  if (env.NODE_ENV === 'production' && !env.DATABASE_URL) {
-    throw new Error('DATABASE_URL is required in production mode. In-memory fallback is development-only.');
-  }
+  const repos = options.repos || createRepositories(env.NODE_ENV, env.DATABASE_URL);
 
   const dataDir = options.dataDir || DEFAULT_DATA_DIR;
   const storageDir = options.storageDir || process.env.LOCAL_STORAGE_DIR || DEFAULT_STORAGE_DIR;
@@ -45,12 +45,21 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use('/api', apiRateLimiter);
 
   app.use('/api/v1', createHealthRouter());
-  app.use('/api/v1/auth', createAuthRouter(env.SESSION_SECRET));
+  app.use('/api/v1/auth', createAuthRouter(env.SESSION_SECRET, repos.users));
   app.use('/api/v1/roles', createRolesRouter(roles));
-  app.use('/api/v1/job-descriptions', createJobDescriptionsRouter(taxonomy, roles));
-  app.use('/api/v1/resumes', createResumesRouter(taxonomy, storageDir));
-  app.use('/api/v1/assessments', createAssessmentsRouter(roles, taxonomy, env.SESSION_SECRET));
-  app.use('/api/v1/repositories', createRepositoriesRouter(env.SESSION_SECRET));
+  app.use(
+    '/api/v1/job-descriptions',
+    createJobDescriptionsRouter(taxonomy, roles, env.SESSION_SECRET, repos.jobDescriptions)
+  );
+  app.use(
+    '/api/v1/resumes',
+    createResumesRouter(taxonomy, storageDir, env.SESSION_SECRET, repos.resumes)
+  );
+  app.use(
+    '/api/v1/assessments',
+    createAssessmentsRouter(roles, taxonomy, env.SESSION_SECRET, repos.assessments, repos.mode)
+  );
+  app.use('/api/v1/repositories', createRepositoriesRouter(env.SESSION_SECRET, repos.repositories));
 
   app.get('/metrics', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
@@ -64,12 +73,12 @@ export function createApp(options: CreateAppOptions = {}) {
   });
 
   app.use(errorHandler);
-  return { app, env, roles, taxonomy };
+  return { app, env, roles, taxonomy, repos };
 }
 
 const isMain = process.argv[1] && (process.argv[1].endsWith('index.js') || process.argv[1].endsWith('index.ts'));
 if (isMain) {
-  const { app, env, roles } = createApp();
+  const { app, env, roles, repos } = createApp();
   const server = app.listen(env.PORT, () => {
     console.log(
       JSON.stringify({
@@ -77,7 +86,7 @@ if (isMain) {
         service: '@roleready/api',
         port: env.PORT,
         rolesLoaded: roles.length,
-        databaseMode: env.DATABASE_URL ? 'postgresql' : 'in_memory_dev_mode',
+        databaseMode: repos.mode,
         timestamp: new Date().toISOString()
       })
     );
@@ -85,7 +94,10 @@ if (isMain) {
 
   const shutdown = (signal: string) => {
     console.log(JSON.stringify({ level: 'info', event: 'shutdown_started', signal, timestamp: new Date().toISOString() }));
-    server.close(() => {
+    server.close(async () => {
+      if (repos.disconnect) {
+        await repos.disconnect().catch(() => undefined);
+      }
       console.log(JSON.stringify({ level: 'info', event: 'shutdown_complete', timestamp: new Date().toISOString() }));
       process.exit(0);
     });

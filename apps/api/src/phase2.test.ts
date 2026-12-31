@@ -51,7 +51,23 @@ describe('Phase 2: Role & Resume Intelligence', () => {
     expect(missing.body.success).toBe(false);
   });
 
+  async function registerAndGetToken(email: string, fullName: string): Promise<string> {
+    const res = await request(app).post('/api/v1/auth/register').send({
+      email,
+      password: 'strong-password-123',
+      fullName
+    });
+    expect(res.status).toBe(201);
+    return res.body.data.token as string;
+  }
+
   it('POST /api/v1/job-descriptions distinguishes required vs preferred skills and seniority', async () => {
+    const token = await registerAndGetToken('jd-phase2@example.com', 'JD Tester');
+    const unauth = await request(app)
+      .post('/api/v1/job-descriptions')
+      .send({ title: 'Unauth JD', text: 'Senior DevOps Engineer with Terraform and Kubernetes' });
+    expect(unauth.status).toBe(401);
+
     const jdText = `
       Senior DevOps Engineer
       Requirements:
@@ -62,6 +78,7 @@ describe('Phase 2: Role & Resume Intelligence', () => {
     `;
     const res = await request(app)
       .post('/api/v1/job-descriptions')
+      .set('Authorization', `Bearer ${token}`)
       .send({ title: 'Senior DevOps Engineer', text: jdText, roleId: 'senior-devops-engineer' });
 
     expect(res.status).toBe(201);
@@ -72,14 +89,27 @@ describe('Phase 2: Role & Resume Intelligence', () => {
     expect(reqIds).toContain('docker-containers');
     expect(prefIds).toContain('observability-monitoring');
     expect(res.body.data.roleComparison.matchScore).toBeGreaterThan(50);
+
+    const fetched = await request(app)
+      .get(`/api/v1/job-descriptions/${res.body.data.id}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(fetched.status).toBe(200);
+    expect(fetched.body.data.title).toBe('Senior DevOps Engineer');
   });
 
   it('rejects spoofed extension files and empty uploads via magic-byte validation', async () => {
+    const token = await registerAndGetToken('resume-phase2@example.com', 'Resume Tester');
     expect(() => validateResumeBuffer(Buffer.alloc(0))).toThrow(/empty/i);
     expect(() => validateResumeBuffer(Buffer.from('not a real pdf'))).toThrow(/Unsupported or malformed/i);
 
+    const unauth = await request(app)
+      .post('/api/v1/resumes')
+      .attach('file', Buffer.from('fake pdf text'), 'resume.pdf');
+    expect(unauth.status).toBe(401);
+
     const res = await request(app)
       .post('/api/v1/resumes')
+      .set('Authorization', `Bearer ${token}`)
       .attach('file', Buffer.from('fake pdf text'), 'resume.pdf');
     expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);

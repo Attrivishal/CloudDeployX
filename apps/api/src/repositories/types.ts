@@ -1,5 +1,4 @@
-import type { AssessmentOutput } from '@roleready/assessment-engine';
-import type { EvidenceItem } from '@roleready/assessment-engine';
+import type { AssessmentOutput, EvidenceItem } from '@roleready/assessment-engine';
 import type { TechnicalFinding } from '@roleready/technical-analyzer';
 
 export interface StoredUserRecord {
@@ -37,6 +36,30 @@ export interface StoredRepositoryRecord {
   lastAnalyzedAt: string | null;
 }
 
+export interface StoredResumeRecord {
+  id: string;
+  ownerUserId: string;
+  originalName: string;
+  fileType: 'pdf' | 'docx';
+  sizeBytes: number;
+  sha256: string;
+  storageKey: string;
+  extractedText: string;
+  createdAt: string;
+}
+
+export interface StoredJobDescriptionRecord {
+  id: string;
+  ownerUserId: string;
+  title: string | null;
+  rawText: string;
+  detectedSeniority: string | null;
+  requiredSkills: unknown[];
+  preferredSkills: unknown[];
+  roleComparison: unknown | null;
+  createdAt: string;
+}
+
 export interface UserRepository {
   findByEmail(email: string): Promise<StoredUserRecord | null>;
   create(user: StoredUserRecord): Promise<StoredUserRecord>;
@@ -55,9 +78,24 @@ export interface RepositoryStore {
   update(record: StoredRepositoryRecord): Promise<StoredRepositoryRecord>;
 }
 
+export interface ResumeRepository {
+  create(record: StoredResumeRecord): Promise<StoredResumeRecord>;
+  findById(id: string): Promise<StoredResumeRecord | null>;
+  listByUser(userId: string): Promise<StoredResumeRecord[]>;
+}
+
+export interface JobDescriptionRepository {
+  create(record: StoredJobDescriptionRecord): Promise<StoredJobDescriptionRecord>;
+  findById(id: string): Promise<StoredJobDescriptionRecord | null>;
+  listByUser(userId: string): Promise<StoredJobDescriptionRecord[]>;
+}
+
 export interface AppRepositories {
   mode: 'postgresql' | 'in_memory_dev_mode';
   users: UserRepository;
   assessments: AssessmentRepository;
   repositories: RepositoryStore;
+  resumes: ResumeRepository;
+  jobDescriptions: JobDescriptionRepository;
+  disconnect?: () => Promise<void>;
 }
