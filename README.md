@@ -55,6 +55,9 @@ npm run scan -- .
 npm run scan -- https://github.com/Attrivishal/CloudDeployX
 npm run scan -- Attrivishal/CloudDeployX
 
+# Compare two repositories side-by-side
+npm run scan -- Attrivishal/CloudDeployX --compare Attrivishal/server-health-check
+
 # Export Markdown or JSON, or gate CI on a minimum score
 npm run scan -- . --markdown
 npm run scan -- . --json
@@ -181,7 +184,7 @@ Build and run the containerized Web Playground locally with Docker or Docker Com
 docker compose up --build
 ```
 
-Deploy to **AWS App Runner** using Terraform ([infra/](infra/)):
+Deploy the Web Playground to **Render** (free tier) using [render.yaml](render.yaml), or to **AWS App Runner** using Terraform ([infra/](infra/)):
 
 ```bash
 cd infra

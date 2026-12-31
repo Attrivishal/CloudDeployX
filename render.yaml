@@ -1,0 +1,12 @@
+# Render Blueprint: 1-click free-tier Docker deployment for the CloudDeployX Web Playground.
+services:
+  - type: web
+    name: clouddeployx
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: NODE_ENV
+        value: production
