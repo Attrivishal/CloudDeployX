@@ -217,6 +217,7 @@ test.describe('RoleReady Live End-to-End Journeys', () => {
     await page.getByRole('button', { name: 'Run Assessment' }).click();
 
     await expect(page.getByText('Overall Readiness')).toBeVisible();
+    await expect(page.getByText(/Evidence included:/i)).toBeVisible();
     await expect(page.getByText('Priority Recommendations')).toBeVisible();
 
     // Reload Dashboard, verify history persisted in PostgreSQL, open report, and verify download button

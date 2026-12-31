@@ -1,4 +1,61 @@
-# CloudDeployX
+# RoleReady (evolved from CloudDeployX)
+
+> **Know where you stand. Understand what you're missing.**
+
+**RoleReady** is an evidence-based technical career readiness and role assessment platform built as a TypeScript modular monolith inside this repository alongside the preserved legacy **CloudDeployX** scanner, GitHub Action, and learning grader.
+
+## Supported Career Domains
+- **DevOps Engineering** — Junior/Mid/Senior DevOps, SRE, Platform, Build & Release, Cloud DevOps.
+- **Cloud Engineering** — AWS, Azure, and GCP assessed separately (no cross-cloud conflation).
+- **Software Development** — Frontend, Backend, Full-Stack, API, and Software Engineer roles.
+- **Data Engineering & Analytics** — Data Analyst, Data Engineer, Analytics Engineer, BI, and Data Scientist.
+
+## Core Features
+- **Deterministic Evidence-Based Assessment (`@roleready/assessment-engine`):** 5-state evidence model (`demonstrated`, `partially_demonstrated`, `claimed_unverified`, `not_demonstrated`, `not_assessed`), SHA-256 input hashing, duplicate removal, contradiction downgrade, and prioritized recommendations. Never fabricates candidate evidence or predicts hiring success.
+- **Resume Upload & Analysis (`@roleready/resume-engine`):** Magic-byte validated PDF/DOCX extraction (`max 5 MB`), section parsing, explicit vs. claimed skill separation, and actionable feedback.
+- **Job Description Intelligence (`@roleready/role-engine` + `/job-descriptions`):** Required vs. preferred skill extraction, seniority detection, provisional role matching, saved history, and assessment context linking (`jobDescriptionId`).
+- **GitHub Technical Analyzer (`@roleready/technical-analyzer`):** Static inspection of Docker, Terraform, Kubernetes, CI/CD, security, testing, and observability with SSRF allowlisting and secret redaction. Never executes untrusted repository code.
+- **Durable Queue & Persistence:** PostgreSQL 16 + Prisma 6 ORM, Redis 7 + BullMQ queue, standalone worker (`npm run worker --workspace=@roleready/api`) with retries, exponential backoff, stalled-job recovery, and graceful shutdown.
+
+## Architecture & Stack
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Recharts (`apps/web/`).
+- **API & Worker:** Node.js, TypeScript, Express, Zod, Prisma, BullMQ, `ioredis` (`apps/api/`).
+- **Domain Packages:** `packages/shared`, `packages/role-engine`, `packages/resume-engine`, `packages/assessment-engine`, `packages/technical-analyzer`.
+- **Database & Queue:** PostgreSQL 16 (`database/prisma/schema.prisma`), Redis 7 (`docker-compose.roleready.yml` / `docker-compose.prod.yml`).
+- **Production Containers:** Non-root multi-stage Dockerfiles in `infra/docker/` (`api`: `518 MB`, `worker`: `539 MB`, `web`: `76.9 MB`).
+
+## Local Setup & Commands
+```bash
+# 1. Start PostgreSQL 16 & Redis 7
+docker compose -f docker-compose.roleready.yml up -d
+
+# 2. Configure environment variables (copy .env.example to .env)
+cp .env.example .env
+
+# 3. Apply migrations & seed roles/skills
+npx prisma migrate deploy --schema database/prisma/schema.prisma
+npx tsx database/prisma/seed/seed.ts
+
+# 4. Build all RoleReady workspaces
+npm run build:rr
+
+# 5. Run tests
+npm run test --workspace=@roleready/api   # API + live Postgres/Redis tests
+npm run test:e2e                          # Playwright end-to-end suite
+npm run lint                              # ESLint (legacy JS)
+npm test                                  # Legacy CloudDeployX tests (21/21)
+npm run grade                             # Legacy exercise grader (31/31)
+```
+
+## Key Documentation & Verification Reports
+- Architecture: [SYSTEM_ARCHITECTURE.md](docs/architecture/SYSTEM_ARCHITECTURE.md) · [EXISTING_PROJECT_AUDIT.md](docs/architecture/EXISTING_PROJECT_AUDIT.md)
+- Methodology: [EVIDENCE_MODEL.md](docs/assessment-methodology/EVIDENCE_MODEL.md) · [SCORING_METHODOLOGY.md](docs/assessment-methodology/SCORING_METHODOLOGY.md) · [CONFIDENCE_MODEL.md](docs/assessment-methodology/CONFIDENCE_MODEL.md)
+- Security: [TASK_H2_PRISMA_SECURITY_REPORT.md](docs/security/TASK_H2_PRISMA_SECURITY_REPORT.md) · [REPOSITORY_SCANNING_SECURITY.md](docs/security/REPOSITORY_SCANNING_SECURITY.md)
+- Deployment & Audits: [PHASE12_DEPLOYMENT_VERIFICATION_REPORT.md](docs/deployment/PHASE12_DEPLOYMENT_VERIFICATION_REPORT.md) · [TASK_H1_IMAGE_OPTIMIZATION_REPORT.md](docs/deployment/TASK_H1_IMAGE_OPTIMIZATION_REPORT.md) · [TASK_H3_WORKER_RESILIENCE_REPORT.md](docs/deployment/TASK_H3_WORKER_RESILIENCE_REPORT.md) · [TASK_H4_JOB_DESCRIPTION_UI_REPORT.md](docs/deployment/TASK_H4_JOB_DESCRIPTION_UI_REPORT.md) · [ROLE_READY_V1_RELEASE_READINESS_REPORT.md](docs/deployment/ROLE_READY_V1_RELEASE_READINESS_REPORT.md)
+
+---
+
+# CloudDeployX (Legacy Scanner, GitHub Action & Learning Lab)
 
 [![CloudDeployX Exercise Grader](https://github.com/Attrivishal/CloudDeployX/actions/workflows/grade.yml/badge.svg)](https://github.com/Attrivishal/CloudDeployX/actions/workflows/grade.yml)
 

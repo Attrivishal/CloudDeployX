@@ -20,8 +20,31 @@ import {
   type AssessmentReport,
   type AssessmentSummary,
   type JobDescriptionRecord,
+  type RepoSummary,
   type RoleSummary
 } from '../services/api';
+
+interface ApiEvidenceItem {
+  skillId: string;
+  source: 'resume' | 'job_description' | 'github' | 'project' | 'validator' | 'practical_assessment' | 'user_claim';
+  location: string;
+  excerpt: string;
+  validationMethod: string | null;
+  validationResult: 'passed' | 'failed' | 'not_run' | 'not_applicable';
+  strength: 'verified' | 'explicit' | 'claimed';
+}
+
+interface RepoFindingsPayload {
+  id: string;
+  status: string;
+  evidence: ApiEvidenceItem[];
+}
+
+interface EvidenceSummaryState {
+  reposAnalyzed: number;
+  evidenceCount: number;
+  sources: string[];
+}
 
 const STATE_COLORS: Record<string, string> = {
   demonstrated: '#34d399',
@@ -39,6 +62,7 @@ export default function DashboardPage() {
   const [roleId, setRoleId] = useState(initialRoleId);
   const [creating, setCreating] = useState(false);
   const [selectedReport, setSelectedReport] = useState<AssessmentReport | null>(null);
+  const [evidenceSummary, setEvidenceSummary] = useState<EvidenceSummaryState | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,37 +87,50 @@ export default function DashboardPage() {
     queryFn: () => apiFetch<AssessmentSummary[]>('/api/v1/assessments')
   });
 
-  async function runSampleAssessment(e: FormEvent) {
+  async function runAssessment(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setCreating(true);
     try {
+      // Aggregate ONLY real persisted evidence from the authenticated candidate's completed repositories.
+      const repos = await apiFetch<RepoSummary[]>('/api/v1/repositories');
+      const completedRepos = repos.filter((r) => r.status === 'completed');
+
+      const deduped = new Map<string, ApiEvidenceItem>();
+      for (const repo of completedRepos) {
+        const payload = await apiFetch<RepoFindingsPayload>(`/api/v1/repositories/${repo.id}/findings`);
+        for (const item of payload.evidence || []) {
+          const key = `${item.skillId}|${item.source}|${item.location}|${item.validationResult}`;
+          if (!deduped.has(key)) {
+            deduped.set(key, {
+              skillId: item.skillId,
+              source: item.source,
+              location: item.location,
+              excerpt: (item.excerpt || '').slice(0, 1000),
+              validationMethod: item.validationMethod ?? null,
+              validationResult: item.validationResult,
+              strength: item.strength
+            });
+          }
+        }
+      }
+
+      const collectedEvidence = [...deduped.values()];
+      const sources = [...new Set(collectedEvidence.map((item) => item.source))];
+
       const created = await apiFetch<AssessmentReport>('/api/v1/assessments', {
         method: 'POST',
         body: JSON.stringify({
           roleId,
           jobDescriptionId: activeJdId || undefined,
-          evidence: [
-            {
-              skillId: 'ci-cd-pipelines',
-              source: 'github',
-              location: '.github/workflows/grade.yml',
-              excerpt: 'Automated lint, test, and build checks',
-              validationMethod: 'github_actions_static_ast',
-              validationResult: 'not_applicable',
-              strength: 'explicit'
-            },
-            {
-              skillId: 'docker-containers',
-              source: 'github',
-              location: 'Dockerfile',
-              excerpt: 'Pinned node:20-alpine with non-root USER',
-              validationMethod: 'dockerfile_static_ast',
-              validationResult: 'not_applicable',
-              strength: 'explicit'
-            }
-          ]
+          evidence: collectedEvidence
         })
+      });
+
+      setEvidenceSummary({
+        reposAnalyzed: completedRepos.length,
+        evidenceCount: collectedEvidence.length,
+        sources
       });
       setSelectedReport(created);
       historyQuery.refetch();
@@ -155,7 +192,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <form onSubmit={runSampleAssessment} className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+      <form onSubmit={runAssessment} className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
         {activeJdId && jdQuery.data && (
           <div className="mb-3 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-200">
             Using Job Description context: <strong>{jdQuery.data.title || 'Untitled JD'}</strong> ({jdQuery.data.detectedSeniority || 'unspecified'}, {jdQuery.data.requiredSkills.length} required skills)
@@ -188,6 +225,15 @@ export default function DashboardPage() {
           </button>
         </div>
         {error && <p className="mt-2 text-sm text-rose-300">{error}</p>}
+        {evidenceSummary && (
+          <div className="mt-3 rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-300">
+            Evidence included: <strong>{evidenceSummary.evidenceCount}</strong> item(s) from{' '}
+            <strong>{evidenceSummary.reposAnalyzed}</strong> completed repositor{evidenceSummary.reposAnalyzed === 1 ? 'y' : 'ies'}
+            {evidenceSummary.sources.length > 0
+              ? ` (sources: ${evidenceSummary.sources.join(', ')}).`
+              : '. No completed repository evidence found yet — missing evidence is reported as not_assessed.'}
+          </div>
+        )}
       </form>
 
       {selectedReport && (
