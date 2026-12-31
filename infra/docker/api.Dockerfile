@@ -41,7 +41,20 @@ COPY packages/assessment-engine/package.json packages/assessment-engine/
 COPY packages/technical-analyzer/package.json packages/technical-analyzer/
 COPY apps/api/package.json apps/api/
 
-RUN npm ci --omit=dev
+# Install production dependencies, purge npm download cache, and prune Prisma CLI/build-only
+# tooling (runtime only imports @prisma/client + generated .prisma/client).
+RUN npm ci --omit=dev \
+ && npm cache clean --force \
+ && rm -rf /root/.npm \
+      /app/node_modules/prisma \
+      /app/node_modules/@prisma/config \
+      /app/node_modules/@prisma/engines \
+      /app/node_modules/effect \
+      /app/node_modules/fast-check \
+      /app/node_modules/c12 \
+      /app/node_modules/deepmerge-ts \
+      /app/node_modules/typescript \
+      /app/node_modules/consola
 
 # Copy generated Prisma Client + compiled workspace artifacts + versioned role/skill data
 COPY --from=builder /app/node_modules/.prisma /app/node_modules/.prisma
