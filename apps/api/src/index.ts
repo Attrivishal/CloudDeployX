@@ -11,6 +11,7 @@ import { createAuthRouter } from './routes/auth.js';
 import { createRolesRouter } from './routes/roles.js';
 import { createJobDescriptionsRouter } from './routes/job-descriptions.js';
 import { createResumesRouter } from './routes/resumes.js';
+import { createAssessmentsRouter } from './routes/assessments.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DATA_DIR = path.resolve(__dirname, '../../../data');
@@ -47,6 +48,7 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use('/api/v1/roles', createRolesRouter(roles));
   app.use('/api/v1/job-descriptions', createJobDescriptionsRouter(taxonomy, roles));
   app.use('/api/v1/resumes', createResumesRouter(taxonomy, storageDir));
+  app.use('/api/v1/assessments', createAssessmentsRouter(roles, taxonomy, env.SESSION_SECRET));
 
   app.get('/metrics', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');

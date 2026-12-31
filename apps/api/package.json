@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@roleready/assessment-engine": "*",
     "@roleready/resume-engine": "*",
     "@roleready/role-engine": "*",
     "@roleready/shared": "*",
