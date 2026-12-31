@@ -1,0 +1,149 @@
+# RoleReady Production-Oriented Docker Compose
+# Usage:
+#   POSTGRES_PASSWORD=... SESSION_SECRET=... WEB_ORIGIN=https://app.example.com \
+#     docker compose -f docker-compose.prod.yml up -d --build
+#
+# PostgreSQL and Redis are strictly internal-only (no published host ports).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-roleready}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-roleready}
+    volumes:
+      - roleready_prod_pg_data:/var/lib/postgresql/data
+    networks:
+      - roleready_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-roleready} -d ${POSTGRES_DB:-roleready}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - roleready_prod_redis_data:/data
+    networks:
+      - roleready_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+
+  # Dedicated one-shot migration job — runs before API and worker start.
+  migrate:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["sh", "-c", "apk add --no-cache openssl && npx --yes prisma@6.19.3 migrate deploy --schema database/prisma/schema.prisma"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-roleready}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-roleready}?schema=public
+    volumes:
+      - ./database/prisma:/app/database/prisma:ro
+    networks:
+      - roleready_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      WEB_ORIGIN: ${WEB_ORIGIN:?WEB_ORIGIN is required}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-roleready}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-roleready}?schema=public
+      REDIS_URL: redis://redis:6379
+      LOCAL_STORAGE_DIR: /app/data/uploads
+    volumes:
+      - roleready_prod_uploads_data:/app/data/uploads
+    networks:
+      - roleready_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+
+  worker:
+    build:
+      context: .
+      dockerfile: infra/docker/worker.Dockerfile
+    environment:
+      NODE_ENV: production
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-roleready}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-roleready}?schema=public
+      REDIS_URL: redis://redis:6379
+      REPO_SCAN_CONCURRENCY: ${REPO_SCAN_CONCURRENCY:-2}
+      REPO_SCAN_TIMEOUT_MS: ${REPO_SCAN_TIMEOUT_MS:-60000}
+      REPO_STALE_JOB_MS: ${REPO_STALE_JOB_MS:-180000}
+    networks:
+      - roleready_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    ports:
+      - "${WEB_PORT:-8088}:8080"
+    networks:
+      - roleready_internal
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.5"
+
+networks:
+  roleready_internal:
+    driver: bridge
+
+volumes:
+  roleready_prod_pg_data:
+  roleready_prod_redis_data:
+  roleready_prod_uploads_data:

@@ -1,0 +1,16 @@
+node_modules/
+.git/
+.github/
+dist/
+build/
+coverage/
+test/
+tests/
+test-results/
+docs/
+exercises/
+src/
+data/
+*.md
+*.env
+.env*
